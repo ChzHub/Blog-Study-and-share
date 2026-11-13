@@ -37,7 +37,7 @@ const links = [{ href: '/', label: '首页', active: pathname === '/' }, { href:
     <header class="site-header shell" data-pagefind-ignore>
       <a class="brand" href="/" aria-label={`${site.name}首页`}><span class="brand-mark">记<span></span></span><span class="brand-text">{site.name}<small>{site.englishName}</small></span></a>
       <nav aria-label="主导航" class="main-nav">{links.map(link => <a href={link.href} aria-current={link.active ? 'page' : undefined}>{link.label}</a>)}</nav>
-      <div class="header-actions"><a class="search-link" href="/search/" aria-label="搜索文章"><Icon name="search" /><span>搜索</span></a><span class="header-divider"></span><a class="rss-link" href="/rss.xml" aria-label="RSS 订阅"><Icon name="rss" size={18} /><span>订阅</span></a></div>
+      <div class="header-actions"><form class="header-search" action="/search/" role="search"><label class="sr-only" for="header-search-input">搜索文章</label><input id="header-search-input" type="search" name="q" placeholder="搜索文章" /><button type="submit" aria-label="搜索"><Icon name="search" /></button></form><span class="header-divider"></span><a class="rss-link" href="/rss.xml" aria-label="RSS 订阅"><Icon name="rss" size={18} /><span>订阅</span></a></div>
     </header>
     <main id="main" tabindex="-1"><slot /></main>
     <footer class="site-footer shell" data-pagefind-ignore>
