@@ -14,7 +14,10 @@ const links = [{ href: '/', label: '首页', active: pathname === '/' }, { href:
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#111923" />
+    <meta name="color-scheme" content={pathname === '/' ? 'light dark' : 'dark'} />
+    <meta name="theme-color" content={pathname === '/' ? '#e8dfcf' : '#111923'} />
+    <!-- The browser checks navigation opt-in before external stylesheets arrive. -->
+    <style is:inline>@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <meta name="author" content={site.author.name} />
