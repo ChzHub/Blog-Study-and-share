@@ -76,7 +76,6 @@ html{color-scheme:dark}body::before{opacity:.035}.site-header{border-color:var(-
 .study-hit:is(.is-over,:focus-visible):not(:active) span{display:flex}
 .study :focus-visible{outline:3px solid #ba492d}
 
-body:has(.study) :is(.site-header,.site-footer){display:none}
 .study [hidden],.study[data-state=loading] .study-reader{display:none!important}
 .study[data-state=loading] .worktop[hidden]{display:block!important;pointer-events:none}
 .study:not([data-state=loading]) .worktop[hidden]{display:block!important;visibility:hidden;pointer-events:none}
@@ -110,7 +109,7 @@ body:has(.study) :is(.site-header,.site-footer){display:none}
 .chapters i{font:italic 4cqw Georgia;color:#976842}
 .chapters [aria-current=true]{font-weight:700;color:#a03921}
 .contents [data-close]{margin-block:4%;align-self:start}
-.folio-top,.folio-nav,.postcard>div,.coaster>div,.archive button{display:flex;align-items:center;justify-content:space-between}
+.folio-top,.folio-nav,.coaster>div,.archive button{display:flex;align-items:center;justify-content:space-between}
 .folio-top,.folio-nav{height:11%;margin-inline:8%;flex:none}
 .folio-top{border-bottom:1px solid #87653a44}
 .folio-nav{border-top:1px solid #87653a44}
@@ -127,10 +126,8 @@ body:has(.study) :is(.site-header,.site-footer){display:none}
 .paper-text article pre span{color:#493828!important}
 .paper-text article table{width:100%;table-layout:fixed;font-size:.85em;border-collapse:collapse}
 .paper-text article :is(th,td){border:1px solid #76542b55;padding:.2em}
-.postcard{justify-content:space-evenly}
-.postcard>*{margin-inline:9%}
-.postcard img{width:21%;border-radius:50%;border:3px solid #f5e5ca;align-self:end;transform:rotate(7deg)}
-.postcard p{font-family:var(--serif);font-size:4.7cqw;background:repeating-linear-gradient(transparent 0 calc(1.8em - 1px),#b2976438 calc(1.8em - 1px) 1.8em)}
+.postcard{align-items:center;justify-content:center;gap:8%}
+.postcard img{width:50%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:50%;border:3px solid #f5e5ca}
 .archive>*{margin-inline:9%}
 .archive>small{margin-top:8%;padding-bottom:5%;border-bottom:3px solid #b45132}
 .archive>div{flex:1;overflow:auto;touch-action:pan-y}

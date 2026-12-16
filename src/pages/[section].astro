@@ -1,0 +1,15 @@
+---
+import ArchivePage from '../components/ArchivePage.astro';
+import TagsPage from '../components/TagsPage.astro';
+import SearchPage from '../components/SearchPage.astro';
+import { getPosts } from '../lib/posts';
+
+export async function getStaticPaths() {
+  if (!(await getPosts()).length) return [];
+  return ['posts', 'tags', 'search'].map(section => ({ params: { section } }));
+}
+
+const Page = Astro.params.section === 'posts' ? ArchivePage
+  : Astro.params.section === 'tags' ? TagsPage : SearchPage;
+---
+<Page />

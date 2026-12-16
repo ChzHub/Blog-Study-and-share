@@ -51,6 +51,7 @@ export function bindBook(
     chapters.forEach((b, i) =>
       b.setAttribute('aria-current', String(i === chapter)),
     );
+    get('[data-original]').hidden = false;
     get('[data-original]').setAttribute('href', articles[index].dataset.url!);
     measure();
   }

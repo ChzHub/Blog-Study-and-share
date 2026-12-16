@@ -16,9 +16,9 @@ let settings = {};
 
 const settingsLabels = {
   name: '站点名称', englishName: '英文名称', description: '站点描述（用于搜索引擎）',
-  authorName: '作者名称', authorIntroduction: '作者简介', authorBio: '关于页说明',
+  authorName: '作者名称',
   homeHeading: '首页文章区标题', postsHeading: '文章列表页标题', tagsHeading: '主题页标题',
-  searchHeading: '搜索页标题', aboutHeading: '关于页标题',
+  searchHeading: '搜索页标题',
 };
 function status(message, error = false) {
   el('admin-status').textContent = message;
@@ -97,7 +97,7 @@ function renderSettings() {
   for (const [key, label] of Object.entries(settingsLabels)) {
     const wrapper = document.createElement('div');
     const fieldLabel = document.createElement('label');
-    const input = ['description', 'authorIntroduction', 'authorBio'].includes(key) ? document.createElement('textarea') : document.createElement('input');
+    const input = key === 'description' ? document.createElement('textarea') : document.createElement('input');
     input.id = `setting-${key}`; input.name = key; input.required = true; input.value = settings[key] ?? '';
     if (input.tagName === 'TEXTAREA') input.rows = 3;
     fieldLabel.htmlFor = input.id; fieldLabel.textContent = label;

@@ -17,8 +17,6 @@ export const site = {
   timezone: 'Asia/Hong_Kong',
   author: {
     name: content.authorName,
-    introduction: content.authorIntroduction,
-    bio: content.authorBio,
   },
   content,
   // Add real, public profile URLs here. Empty profiles are not rendered.
