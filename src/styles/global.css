@@ -109,7 +109,7 @@ html{color-scheme:dark}body::before{opacity:.035}.site-header{border-color:var(-
 .chapters i{font:italic 4cqw Georgia;color:#976842}
 .chapters [aria-current=true]{font-weight:700;color:#a03921}
 .contents [data-close]{margin-block:4%;align-self:start}
-.folio-top,.folio-nav,.coaster>div,.archive button{display:flex;align-items:center;justify-content:space-between}
+.folio-top,.folio-nav,.coaster>div,.archive :is(button,a){display:flex;align-items:center;justify-content:space-between}
 .folio-top,.folio-nav{height:11%;margin-inline:8%;flex:none}
 .folio-top{border-bottom:1px solid #87653a44}
 .folio-nav{border-top:1px solid #87653a44}
@@ -131,7 +131,7 @@ html{color-scheme:dark}body::before{opacity:.035}.site-header{border-color:var(-
 .archive>*{margin-inline:9%}
 .archive>small{margin-top:8%;padding-bottom:5%;border-bottom:3px solid #b45132}
 .archive>div{flex:1;overflow:auto;touch-action:pan-y}
-.archive>div button{width:100%;padding:4cqw 0;border-bottom:1px dashed #aa8b5e8c;color:#443523;font-size:5cqw}
+.archive>div :is(button,a){width:100%;padding:4cqw 0;border-bottom:1px dashed #aa8b5e8c;color:#443523;font-size:5cqw}
 .archive>div span{font-size:3.7cqw}
 .archive [data-close]{margin-bottom:5%}
 .note{flex-direction:row;align-items:center;justify-content:space-between}

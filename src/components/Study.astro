@@ -4,6 +4,7 @@ import { getTags, postUrl, formatDate, readingTime, type Post } from '../lib/pos
 interface Props { posts: Post[] }
 const { posts } = Astro.props;
 const items = ['技术手记', '关于我', '主题档案', '最近更新', '随机一篇', '数字花园'];
+const atlasUrl = '/ten-days/';
 const tags = getTags(posts);
 const pages = await Promise.all(posts.map(post => render(post)));
 ---
@@ -76,7 +77,10 @@ const pages = await Promise.all(posts.map(post => render(post)));
     </div>
     <div class="inscription archive" data-face="2" hidden>
       <small>ARCHIVE　/　主题档案</small>
-      <div>{tags.map(({name,count}) => <button data-topic={name}>{name}<span>{count} 篇　→</span></button>)}</div>
+      <div>
+        <a href={atlasUrl}>十日终焉<span>全时间线与人物图鉴　→</span></a>
+        {tags.map(({name,count}) => <button data-topic={name}>{name}<span>{count} 篇　→</span></button>)}
+      </div>
       <button data-close>合上档案</button>
     </div>
     <div class="inscription note" data-face="3" hidden>
@@ -100,6 +104,7 @@ const pages = await Promise.all(posts.map(post => render(post)));
     <div class="reader-list">
       <small>YUWEN　 /　 THE JOURNAL</small>
       <h1>全部技术手记</h1>
+      <a href={atlasUrl}><h2>十日终焉 · 全时间线与人物图鉴 <span>→</span></h2></a>
       {posts.map((post,i) => <a href={postUrl(post)} data-entry={i}>
         <small>{formatDate(post.data.pubDate)}　/　{post.data.tags.join(' · ')}　/　{readingTime(post.body)} 分钟</small>
         <h2>{post.data.title} <span>↗</span></h2><p>{post.data.description}</p>
