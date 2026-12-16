@@ -19,7 +19,7 @@ async function html(path) { return readFile(new URL(path, output), 'utf8'); }
 const metadata = (title) => `title: "${title}"\ndescription: "构建验收"\npubDate: "2020-01-01"\ntags: ["验收主题"]`;
 
 try {
-  for (let i = 1; i <= 6; i++) await add(`test-fixture-published-${i}`, metadata(`验收文章 ${i}`));
+  for (let i = 1; i <= 12; i++) await add(`test-fixture-published-${i}`, metadata(`验收文章 ${i}`));
   await add('test-fixture-draft', `${metadata('验收草稿隐藏')}\ndraft: true`);
   await add('test-fixture-future', 'title: "验收未来隐藏"\ndescription: "不可发布"\npubDate: "2099-01-01"\ntags: ["隐藏主题"]');
   let result = build();
