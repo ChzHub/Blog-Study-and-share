@@ -22,12 +22,16 @@
       --gold-bg: #fff9eb;
       --gold-border: #f5e1b5;
       --gold-text: #a86b08;
+      --sage-bg: #edf7f1;
+      --sage-text: #2e7d52;
       --danger: #ec5b56;
       --text-primary: #1f2329;
       --text-secondary: #646a73;
       --text-muted: #999ea6;
       --star-empty: #e0e2e8;
       --line: #edeef2;
+      --paper: #fcfbf7;
+      --paper-line: #e4dfd3;
       --radius-sm: 8px;
       --radius-md: 12px;
       --radius-lg: 18px;
@@ -61,6 +65,11 @@
       background: none;
       padding: 0;
       cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.58;
+      cursor: not-allowed;
     }
 
     button:focus-visible,
@@ -156,7 +165,7 @@
       text-align: center;
       color: var(--text-primary);
       outline: none;
-      transition: border-color 0.16s ease, background 0.16s ease;
+      transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
     }
 
     .auth-input::placeholder {
@@ -192,15 +201,15 @@
       transition: background 0.15s ease, transform 0.12s ease;
     }
 
-    .auth-submit:hover {
+    .auth-submit:hover:not(:disabled) {
       background: var(--accent-dark);
     }
 
-    .auth-submit:active {
+    .auth-submit:active:not(:disabled) {
       transform: scale(0.98);
     }
 
-    /* Mobile App Shell (full-bleed on phones, centered phone frame on desktop) */
+    /* Mobile App Shell */
     .app-shell {
       position: relative;
       width: 100%;
@@ -820,7 +829,7 @@
       transition: background 0.15s ease, opacity 0.15s ease, transform 0.12s ease;
     }
 
-    .checkout-pill-btn:active {
+    .checkout-pill-btn:active:not(:disabled) {
       transform: scale(0.97);
       background: var(--accent-dark);
     }
@@ -883,7 +892,81 @@
       display: inline-flex;
     }
 
-    /* Secondary Pages: Receipt History & Wallet */
+    /* Secondary Pages: Receipts & Wallet */
+    .receipts-toolbar {
+      flex-shrink: 0;
+      background: var(--surface);
+      padding: 10px 14px 10px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .sync-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      font-weight: 500;
+    }
+
+    .sync-badge.local {
+      background: var(--subtle-bg);
+      color: var(--text-secondary);
+    }
+
+    .sync-refresh-btn {
+      font-size: 12px;
+      color: var(--accent-dark);
+      font-weight: 500;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .sync-refresh-btn:active {
+      background: var(--accent-soft);
+    }
+
+    .filter-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--subtle-bg);
+      padding: 3px;
+      border-radius: var(--radius-pill);
+    }
+
+    .filter-pill {
+      height: 30px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+
+    .filter-pill.active {
+      background: var(--surface);
+      color: var(--text-primary);
+      font-weight: 600;
+      box-shadow: 0 1px 4px rgba(31, 35, 41, 0.08);
+    }
+
     .scroll-page {
       flex: 1;
       overflow-y: auto;
@@ -892,7 +975,7 @@
     }
 
     .empty-state {
-      padding: 56px 24px;
+      padding: 48px 24px;
       text-align: center;
       color: var(--text-muted);
     }
@@ -928,15 +1011,15 @@
       justify-content: center;
       gap: 6px;
       height: 40px;
-      padding: 0 20px;
+      padding: 0 18px;
       border-radius: var(--radius-pill);
       background: var(--accent);
       color: #fff;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 600;
     }
 
-    .primary-btn:active {
+    .primary-btn:active:not(:disabled) {
       background: var(--accent-dark);
     }
 
@@ -946,11 +1029,11 @@
       justify-content: center;
       gap: 6px;
       height: 40px;
-      padding: 0 16px;
+      padding: 0 15px;
       border-radius: var(--radius-pill);
       background: var(--subtle-bg);
       color: var(--text-primary);
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 500;
     }
 
@@ -1036,71 +1119,140 @@
       gap: 12px;
     }
 
+    /* Order History Card (Artisan Ticket Preview) */
     .history-card {
-      background: var(--surface);
-      border-radius: var(--radius-md);
-      padding: 14px;
+      background: var(--paper);
+      border-radius: 14px;
+      padding: 14px 15px;
       margin-bottom: 12px;
-      border: 1px solid var(--line);
+      border: 1px solid var(--paper-line);
+      box-shadow: 0 3px 12px rgba(31, 35, 41, 0.04);
     }
 
     .history-card-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       margin-bottom: 8px;
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--text-muted);
       font-variant-numeric: tabular-nums;
     }
 
+    .history-left-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
     .history-order-no {
+      font-weight: 700;
+      color: var(--text-primary);
+      font-size: 12.5px;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 11px;
       font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .status-chip.pending {
+      background: var(--gold-bg);
+      color: var(--gold-text);
+      border: 1px solid var(--gold-border);
+    }
+
+    .status-chip.fulfilled {
+      background: var(--sage-bg);
+      color: var(--sage-text);
+      border: 1px solid #cce8d7;
+    }
+
+    .history-items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 8px 0;
+      border-top: 1px dashed var(--paper-line);
+      border-bottom: 1px dashed var(--paper-line);
+      margin-bottom: 9px;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .history-item-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
       color: var(--text-primary);
     }
 
-    .history-items-preview {
-      font-size: 13px;
-      line-height: 1.55;
+    .history-item-row span:last-child {
       color: var(--text-secondary);
-      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+
+    .history-note {
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: #f5f2ea;
+      padding: 6px 9px;
+      border-radius: 8px;
+      margin-bottom: 9px;
     }
 
     .history-card-foot {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding-top: 10px;
-      border-top: 1px dashed var(--line);
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .history-total {
-      font-size: 13.5px;
-      font-weight: 600;
+      font-size: 13px;
+      font-weight: 700;
       color: var(--text-primary);
       font-variant-numeric: tabular-nums;
     }
 
     .history-btns {
       display: flex;
-      gap: 8px;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     .mini-pill-btn {
       height: 28px;
-      padding: 0 11px;
+      padding: 0 10px;
       border-radius: var(--radius-pill);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 500;
-      border: 1px solid #dcdfe6;
+      border: 1px solid #d9d6cc;
       color: var(--text-secondary);
-      background: var(--surface);
+      background: #fff;
     }
 
     .mini-pill-btn.primary {
       background: var(--accent-soft);
       border-color: transparent;
       color: var(--accent-dark);
+      font-weight: 600;
+    }
+
+    .mini-pill-btn.fulfill {
+      background: var(--sage-bg);
+      border-color: #cce8d7;
+      color: var(--sage-text);
       font-weight: 600;
     }
 
@@ -1124,12 +1276,12 @@
 
     .overlay.center {
       align-items: center;
-      padding: 18px 16px;
+      padding: 14px 14px;
     }
 
     .bottom-sheet {
       width: 100%;
-      max-height: 82%;
+      max-height: 84%;
       background: var(--surface);
       border-radius: 20px 20px 0 0;
       display: flex;
@@ -1159,9 +1311,6 @@
     .sheet-clear-btn {
       font-size: 12.5px;
       color: var(--text-muted);
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
     }
 
     .sheet-body {
@@ -1205,13 +1354,20 @@
       margin-top: 10px;
       padding-top: 12px;
       border-top: 1px dashed var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
     }
 
     .note-label {
-      display: block;
       font-size: 12px;
       color: var(--text-secondary);
-      margin-bottom: 6px;
     }
 
     .note-input {
@@ -1257,10 +1413,10 @@
       color: var(--text-muted);
     }
 
-    /* Receipt Modal */
+    /* Beautified Markdown Receipt Modal */
     .receipt-modal {
       width: 100%;
-      max-height: 88%;
+      max-height: 90%;
       background: transparent;
       display: flex;
       flex-direction: column;
@@ -1275,133 +1431,201 @@
 
     .receipt-ticket {
       position: relative;
-      background: #fdfcf9;
-      border-radius: 16px;
-      padding: 18px 18px 16px;
-      box-shadow: 0 16px 42px rgba(0, 0, 0, 0.22);
+      background: var(--paper);
+      border-radius: 18px;
+      padding: 16px 16px 16px;
+      box-shadow: 0 16px 42px rgba(0, 0, 0, 0.24);
       overflow-y: auto;
-      border: 1px solid #eeeae0;
+      border: 1px solid var(--paper-line);
     }
 
-    .receipt-badge-top {
-      display: inline-flex;
+    .receipt-top-bar {
+      display: flex;
       align-items: center;
-      gap: 5px;
-      padding: 3px 10px;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .receipt-md-file {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      background: #f3efe4;
+      padding: 3px 8px;
       border-radius: 99px;
-      background: var(--accent-soft);
-      color: var(--accent-dark);
-      font-size: 11px;
+      max-width: 66%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .receipt-mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: #f1ede3;
+      padding: 3px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 12px;
+    }
+
+    .receipt-mode-tab {
+      height: 28px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .receipt-mode-tab.active {
+      background: #fff;
+      color: var(--text-primary);
       font-weight: 600;
-      margin-bottom: 8px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
     }
 
-    .receipt-header {
+    /* CSS-Beautified Markdown Document Styling */
+    .md-receipt {
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .md-receipt h1 {
+      margin: 0 0 8px;
       text-align: center;
-      padding-bottom: 12px;
-      border-bottom: 1.5px dashed #dcd8ce;
-    }
-
-    .receipt-shop-name {
-      margin: 0 0 4px;
       font-size: 17px;
       font-weight: 700;
       letter-spacing: 0.04em;
-    }
-
-    .receipt-meta {
-      font-size: 11.5px;
-      color: var(--text-muted);
-      font-variant-numeric: tabular-nums;
-      line-height: 1.5;
-    }
-
-    .receipt-lines {
-      padding: 12px 0;
-      border-bottom: 1.5px dashed #dcd8ce;
-      font-size: 13px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .receipt-line {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 4px 0;
-    }
-
-    .receipt-line-left {
-      color: var(--text-primary);
-      word-break: break-word;
-    }
-
-    .receipt-line-qty {
-      color: var(--text-muted);
-      font-size: 12px;
-      margin-left: 4px;
-    }
-
-    .receipt-line-right {
-      flex-shrink: 0;
-      font-weight: 600;
       color: var(--text-primary);
     }
 
-    .receipt-summary {
-      padding: 10px 0;
-      border-bottom: 1.5px dashed #dcd8ce;
-      font-size: 12.5px;
-      color: var(--text-secondary);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .receipt-sum-row {
-      display: flex;
-      justify-content: space-between;
-      padding: 3px 0;
-    }
-
-    .receipt-sum-row.strong {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--text-primary);
-      padding-top: 5px;
-    }
-
-    .receipt-remark {
-      margin-top: 8px;
+    .md-receipt blockquote {
+      margin: 0 0 12px;
       padding: 8px 10px;
-      border-radius: 8px;
-      background: #f5f2ea;
-      font-size: 12px;
+      background: #f5f1e6;
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      font-size: 11.5px;
+      line-height: 1.55;
       color: var(--text-secondary);
-      line-height: 1.45;
     }
 
-    .receipt-raw-wrap {
-      margin-top: 12px;
+    .md-receipt blockquote code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      color: var(--accent-dark);
+      background: rgba(130, 115, 173, 0.1);
+      padding: 1px 5px;
+      border-radius: 4px;
     }
 
-    .receipt-raw-label {
+    .md-receipt h2 {
+      margin: 12px 0 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--accent-dark);
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      font-size: 11.5px;
+      gap: 6px;
+    }
+
+    .md-receipt h2::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .md-receipt table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      margin-bottom: 10px;
+      background: #fff;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #ebe6da;
+    }
+
+    .md-receipt th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
       color: var(--text-muted);
-      margin-bottom: 6px;
+      background: #f8f5ee;
+      padding: 7px 8px;
+      border-bottom: 1px dashed var(--paper-line);
+    }
+
+    .md-receipt th:not(:first-child),
+    .md-receipt td:not(:first-child) {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .md-receipt td {
+      padding: 8px;
+      border-bottom: 1px solid #f4f1e8;
+      color: var(--text-primary);
+    }
+
+    .md-receipt tr:last-child td {
+      border-bottom: none;
+    }
+
+    .md-receipt ul {
+      list-style: none;
+      margin: 0 0 10px;
+      padding: 10px 12px;
+      background: #fff;
+      border-radius: 10px;
+      border: 1px solid #ebe6da;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12.5px;
+    }
+
+    .md-receipt li {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--text-secondary);
+    }
+
+    .md-receipt li strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .md-receipt hr {
+      border: none;
+      border-top: 1.5px dashed #dcd6c8;
+      margin: 12px 0 8px;
+    }
+
+    .md-receipt .md-footer-em {
+      margin: 0;
+      text-align: center;
+      font-size: 12px;
+      color: var(--accent-dark);
+      font-style: normal;
+      font-weight: 500;
     }
 
     .receipt-raw-box {
       width: 100%;
-      height: 175px;
-      padding: 10px;
+      height: 220px;
+      padding: 10px 11px;
       border-radius: 10px;
       border: 1px solid #e5e2d9;
       background: #f6f4ee;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 11.5px;
-      line-height: 1.5;
+      line-height: 1.55;
       color: #3a3d45;
       resize: none;
       outline: none;
@@ -1503,12 +1727,12 @@
           autofocus
         />
         <p class="auth-error" id="authError" role="alert"></p>
-        <button class="auth-submit" type="submit">进入小店</button>
+        <button class="auth-submit" id="authSubmitBtn" type="submit">进入小店</button>
       </form>
     </div>
   </section>
 
-  <!-- Main Shop App (hidden until unlocked) -->
+  <!-- Main Shop App -->
   <div class="app-shell" id="appShell" hidden>
     <!-- Top Header -->
     <header class="top-header">
@@ -1550,8 +1774,19 @@
       </div>
     </main>
 
-    <!-- View 2: Generated Receipts History -->
+    <!-- View 2: Cloud Markdown Receipts / Received Orders -->
     <section class="view-panel" id="view-receipts">
+      <div class="receipts-toolbar">
+        <div class="sync-row">
+          <span class="sync-badge" id="syncBadge">☁ GitHub 订单库同步</span>
+          <button class="sync-refresh-btn" id="refreshOrdersBtn" type="button">刷新记录</button>
+        </div>
+        <div class="filter-pills" role="tablist" aria-label="筛选订单状态">
+          <button class="filter-pill active" data-filter="all" type="button" id="filterAllBtn">全部(0)</button>
+          <button class="filter-pill" data-filter="pending" type="button" id="filterPendingBtn">待兑现(0)</button>
+          <button class="filter-pill" data-filter="fulfilled" type="button" id="filterFulfilledBtn">已兑现(0)</button>
+        </div>
+      </div>
       <div class="scroll-page" id="receiptHistoryContainer"></div>
     </section>
 
@@ -1559,10 +1794,10 @@
     <section class="view-panel" id="view-wallet">
       <div class="scroll-page">
         <div class="wallet-hero">
-          <div class="wallet-hero-label">小店固定额度钱包</div>
+          <div class="wallet-hero-label">本轮点单固定额度</div>
           <div class="wallet-hero-amount">
             <strong id="walletPageAvailable">52</strong>
-            <span>可用金币（总额 52 金币）</span>
+            <span>可用金币（每轮 52 金币）</span>
           </div>
           <div class="wallet-stats">
             <div>
@@ -1570,12 +1805,12 @@
               <div class="wallet-stat-key">购物车待付</div>
             </div>
             <div>
-              <div class="wallet-stat-val" id="walletStatSpent">0</div>
-              <div class="wallet-stat-key">已下单消费</div>
+              <div class="wallet-stat-val" id="walletStatPending">0</div>
+              <div class="wallet-stat-key">待兑现小票</div>
             </div>
             <div>
               <div class="wallet-stat-val" id="walletStatOrders">0</div>
-              <div class="wallet-stat-key">已出小票</div>
+              <div class="wallet-stat-key">云端总小票</div>
             </div>
           </div>
         </div>
@@ -1583,17 +1818,16 @@
         <div class="info-card">
           <h4>使用说明</h4>
           <p>
-            1. 初始拥有固定 <strong>52 金币</strong>，选购商品时会实时扣除可用额度，超出额度无法继续加购。<br/>
-            2. 点击底部悬浮栏的 <strong>「点菜」</strong> 或购物袋图标，可填写备注并确认下单。<br/>
-            3. 下单后会立刻生成一张小票和一段排版好的纯文本，点击 <strong>「一键复制小票」</strong> 即可直接粘贴发给对方。<br/>
-            4. 当前商品参考图位置已留空，后续可在源码顶部的 <code>PRODUCTS</code> 数组中填入图片地址与商品名称。
+            1. 每轮点单拥有固定 <strong>52 金币</strong>，选购商品实时扣减可用额度。<br/>
+            2. 下单后自动生成一篇结构化 <strong>Markdown (.md) 小票</strong> 存入私有 GitHub 仓库，并在「小票」页经过 CSS 美化展示。<br/>
+            3. 双方用密码进入后都能看到<strong>全部历史记录</strong>与<strong>待兑现被点单清单</strong>，收单方可直接点「标记已兑现」同步更新 GitHub 文件。
           </p>
         </div>
 
         <div class="info-card action-card">
           <div>
-            <h4 style="margin-bottom:3px;">重置金币与订单</h4>
-            <p>清空购物车与历史小票，恢复满额 52 金币。</p>
+            <h4 style="margin-bottom:3px;">开启新一轮 52 金币</h4>
+            <p>仅恢复本轮 52 金币与清空购物袋，不会删除 GitHub 历史小票。</p>
           </div>
           <button class="primary-btn" id="resetWalletBtn" type="button" style="height:36px;padding:0 16px;font-size:13px;flex-shrink:0;">重置</button>
         </div>
@@ -1608,7 +1842,7 @@
       </div>
     </section>
 
-    <!-- Floating Bottom Cart Pill (visible on menu view) -->
+    <!-- Floating Bottom Cart Pill -->
     <div class="floating-cart-wrap" id="floatingCartWrap">
       <div class="floating-cart">
         <button class="cart-trigger" id="openCartBtn" type="button">
@@ -1671,8 +1905,14 @@
         <div class="sheet-body">
           <div id="cartItemsList"></div>
           <div class="note-box">
-            <label class="note-label" for="orderNoteInput">订单备注（会打印在小票上，可选）</label>
-            <input id="orderNoteInput" class="note-input" type="text" maxlength="40" placeholder="例如：今晚生效 / 立刻马上兑现～" />
+            <div class="field-group">
+              <label class="note-label" for="orderedByInput">点单人称呼（会记录进 Markdown 小票）</label>
+              <input id="orderedByInput" class="note-input" type="text" maxlength="20" placeholder="例如：宝宝（可选）" />
+            </div>
+            <div class="field-group">
+              <label class="note-label" for="orderNoteInput">订单备注（可选）</label>
+              <input id="orderNoteInput" class="note-input" type="text" maxlength="80" placeholder="例如：今晚生效 / 立刻马上兑现～" />
+            </div>
           </div>
         </div>
         <div class="sheet-footer">
@@ -1685,33 +1925,28 @@
       </div>
     </div>
 
-    <!-- Generated Receipt Modal -->
+    <!-- Beautified Markdown Receipt Modal -->
     <div class="overlay center" id="receiptOverlay">
       <div class="receipt-modal" role="dialog" aria-modal="true" aria-label="订单小票">
         <div class="receipt-ticket">
-          <div class="receipt-header">
-            <div class="receipt-badge-top">✓ 下单成功 · 已出小票</div>
-            <h2 class="receipt-shop-name" id="receiptShopName">恋爱点单小店</h2>
-            <div class="receipt-meta" id="receiptMeta"></div>
+          <div class="receipt-top-bar">
+            <span class="status-chip pending" id="modalStatusChip">待兑现</span>
+            <span class="receipt-md-file" id="modalMdPath">orders/order.md</span>
           </div>
 
-          <div class="receipt-lines" id="receiptLines"></div>
-
-          <div class="receipt-summary" id="receiptSummary"></div>
-
-          <div class="receipt-remark" id="receiptRemark" style="display:none;"></div>
-
-          <div class="receipt-raw-wrap">
-            <div class="receipt-raw-label">
-              <span>可复制文本小票</span>
-              <span>点击下方按钮一键复制</span>
-            </div>
-            <textarea id="receiptRawText" class="receipt-raw-box" readonly></textarea>
+          <div class="receipt-mode-tabs" role="tablist">
+            <button class="receipt-mode-tab active" data-rmode="visual" type="button">视觉小票</button>
+            <button class="receipt-mode-tab" data-rmode="text" type="button">可复制小票</button>
+            <button class="receipt-mode-tab" data-rmode="markdown" type="button">MD 原文</button>
           </div>
+
+          <div id="receiptVisualPanel" class="md-receipt"></div>
+          <textarea id="receiptRawText" class="receipt-raw-box" readonly hidden></textarea>
+          <textarea id="receiptMdText" class="receipt-raw-box" readonly hidden></textarea>
 
           <div class="receipt-actions">
             <button class="primary-btn" id="copyReceiptBtn" type="button">一键复制小票</button>
-            <button class="secondary-btn" id="continueShopBtn" type="button">继续逛</button>
+            <button class="secondary-btn" id="toggleStatusBtn" type="button">标记已兑现</button>
           </div>
         </div>
         <button class="receipt-close-btn" id="closeReceiptBtn" type="button" aria-label="关闭小票">×</button>
@@ -1728,8 +1963,11 @@
     // =========================================================================
     const SHOP_CONFIG = {
       shopName: "恋爱点单小店",
-      passcode: "520",
-      unlockStorageKey: "couple_shop_unlocked_v1",
+      apiEndpoint: "/api/shop-orders/",
+      localFallbackPasscode: "520",
+      passcodeSessionKey: "couple_shop_passcode_v1",
+      localStateKey: "couple_shop_state_v2",
+      localOrdersKey: "couple_shop_local_orders_v2",
       totalCoins: 52,
       footerText: "下单成功，请收单人尽快接单兑现 ♥"
     };
@@ -1777,13 +2015,21 @@
     ];
 
     // =========================================================================
-    // 2. 应用状态 & 密码门禁
+    // 2. 应用状态 & 本地持久化
     // =========================================================================
     const state = {
+      passcode: "",
+      syncMode: "cloud", // "cloud" | "local"
+      repoName: "ChzHub/shop-orders",
+      loadingOrders: false,
+      submittingOrder: false,
       activeView: "menu",
       activeCategory: CATEGORIES[0].id,
+      receiptFilter: "all", // "all" | "pending" | "fulfilled"
+      receiptModalMode: "visual", // "visual" | "text" | "markdown"
       searchQuery: "",
       remainingBalance: SHOP_CONFIG.totalCoins,
+      orderedBy: "",
       cart: {},
       orders: [],
       currentReceiptOrder: null
@@ -1792,28 +2038,343 @@
     const $ = (sel) => document.querySelector(sel);
     const productMap = Object.fromEntries(PRODUCTS.map((p) => [p.id, p]));
 
-    function isUnlocked() {
+    function loadLocalSessionState() {
       try {
-        return sessionStorage.getItem(SHOP_CONFIG.unlockStorageKey) === "1";
+        const raw = localStorage.getItem(SHOP_CONFIG.localStateKey);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (typeof parsed.remainingBalance === "number" && parsed.remainingBalance >= 0 && parsed.remainingBalance <= SHOP_CONFIG.totalCoins) {
+          state.remainingBalance = parsed.remainingBalance;
+        }
+        if (parsed.cart && typeof parsed.cart === "object") {
+          state.cart = parsed.cart;
+        }
+        if (typeof parsed.orderedBy === "string") {
+          state.orderedBy = parsed.orderedBy;
+        }
+      } catch (_) {}
+    }
+
+    function saveLocalSessionState() {
+      try {
+        localStorage.setItem(SHOP_CONFIG.localStateKey, JSON.stringify({
+          remainingBalance: state.remainingBalance,
+          cart: state.cart,
+          orderedBy: state.orderedBy
+        }));
+      } catch (_) {}
+    }
+
+    function loadLocalFallbackOrders() {
+      try {
+        const raw = localStorage.getItem(SHOP_CONFIG.localOrdersKey);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
       } catch (_) {
-        return false;
+        return [];
       }
     }
 
-    function unlockShop() {
+    function saveLocalFallbackOrders(orders) {
       try {
-        sessionStorage.setItem(SHOP_CONFIG.unlockStorageKey, "1");
+        localStorage.setItem(SHOP_CONFIG.localOrdersKey, JSON.stringify(orders));
+      } catch (_) {}
+    }
+
+    // =========================================================================
+    // 3. Markdown 生成 & CSS 美化渲染（与服务端格式保持一致）
+    // =========================================================================
+    function pad2(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    function formatNow(d = new Date()) {
+      return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function buildLocalMarkdown(order) {
+      const statusLabel = order.status === "fulfilled" ? "已兑现" : "待兑现";
+      const lines = [
+        "---",
+        `orderNo: "${order.orderNo}"`,
+        `createdAt: "${order.createdAt}"`,
+        `orderedBy: "${order.orderedBy || "点单人"}"`,
+        `totalCount: ${order.totalCount}`,
+        `totalCoins: ${order.totalCoins}`,
+        `remainingCoins: ${order.remainingCoins}`,
+        `status: "${order.status}"`,
+        `fulfilledAt: "${order.fulfilledAt || ""}"`,
+        `note: "${order.note || ""}"`,
+        "---",
+        "",
+        `# ${SHOP_CONFIG.shopName} · 订单小票`,
+        "",
+        `> 单号：\`${order.orderNo}\` · 时间：${order.createdAt} · 点单人：${order.orderedBy || "点单人"} · 状态：**${statusLabel}**`,
+        "",
+        "## 点单明细",
+        "",
+        "| 商品名称 | 数量 | 单价 | 小计 |",
+        "| --- | ---: | ---: | ---: |"
+      ];
+      for (const it of order.items) {
+        lines.push(`| ${it.name} | ×${it.qty} | ${it.price} 金币 | ${it.price * it.qty} 金币 |`);
+      }
+      lines.push(
+        "",
+        "## 结算汇总",
+        "",
+        `- **商品总数**：${order.totalCount} 件`,
+        `- **本次消费**：${order.totalCoins} 金币`,
+        `- **剩余金币**：${order.remainingCoins} / ${SHOP_CONFIG.totalCoins} 金币`
+      );
+      if (order.note) lines.push(`- **订单备注**：${order.note}`);
+      if (order.fulfilledAt) lines.push(`- **兑现时间**：${order.fulfilledAt}`);
+      lines.push("", "---", "", `*${SHOP_CONFIG.footerText}*`, "");
+      return lines.join("\n");
+    }
+
+    function buildPlainReceiptText(order) {
+      const statusText = order.status === "fulfilled" ? "已兑现" : "待兑现";
+      const lines = [
+        `====== ${SHOP_CONFIG.shopName} · 订单小票 ======`,
+        `单号：${order.orderNo}`,
+        `时间：${order.createdAt}`,
+        `点单：${order.orderedBy || "点单人"} · 状态：${statusText}`,
+        `--------------------------------`
+      ];
+
+      (order.items || []).forEach((it, index) => {
+        const sub = it.price * it.qty;
+        const priceLabel = sub === 0 ? "免费(0金币)" : `${sub}金币`;
+        lines.push(`${index + 1}. ${it.name} ×${it.qty}  —  ${priceLabel}`);
+      });
+
+      lines.push(`--------------------------------`);
+      lines.push(`商品总数：${order.totalCount} 件`);
+      lines.push(`本次消费：${order.totalCoins} 金币`);
+      lines.push(`剩余金币：${order.remainingCoins} / ${SHOP_CONFIG.totalCoins} 金币`);
+      if (order.note) {
+        lines.push(`订单备注：${order.note}`);
+      }
+      if (order.fulfilledAt) {
+        lines.push(`兑现时间：${order.fulfilledAt}`);
+      }
+      lines.push(`================================`);
+      lines.push(SHOP_CONFIG.footerText);
+      return lines.join("\n");
+    }
+
+    function renderInlineMd(raw) {
+      let s = escapeHtml(raw);
+      s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+      s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+      return s;
+    }
+
+    function renderMarkdownReceiptHtml(markdown) {
+      const body = String(markdown || "")
+        .replace(/\r\n/g, "\n")
+        .replace(/^---\n[\s\S]*?\n---\n*/, "")
+        .trim();
+
+      const lines = body.split("\n");
+      const out = [];
+      let i = 0;
+
+      while (i < lines.length) {
+        const line = lines[i].trim();
+        if (!line) {
+          i++;
+          continue;
+        }
+        if (line.startsWith("# ")) {
+          out.push(`<h1>${renderInlineMd(line.slice(2))}</h1>`);
+          i++;
+          continue;
+        }
+        if (line.startsWith("## ")) {
+          out.push(`<h2>${renderInlineMd(line.slice(3))}</h2>`);
+          i++;
+          continue;
+        }
+        if (line.startsWith("> ")) {
+          out.push(`<blockquote>${renderInlineMd(line.slice(2))}</blockquote>`);
+          i++;
+          continue;
+        }
+        if (line === "---") {
+          out.push("<hr />");
+          i++;
+          continue;
+        }
+        if (line.startsWith("|")) {
+          const tableLines = [];
+          while (i < lines.length && lines[i].trim().startsWith("|")) {
+            tableLines.push(lines[i].trim());
+            i++;
+          }
+          if (tableLines.length >= 2) {
+            const parseCells = (rowStr) =>
+              rowStr.replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+            const headers = parseCells(tableLines[0]);
+            const rows = tableLines.slice(2).map(parseCells);
+            out.push(
+              `<table><thead><tr>${headers.map((h) => `<th>${renderInlineMd(h)}</th>`).join("")}</tr></thead><tbody>${rows
+                .map((r) => `<tr>${r.map((c) => `<td>${renderInlineMd(c)}</td>`).join("")}</tr>`)
+                .join("")}</tbody></table>`
+            );
+          }
+          continue;
+        }
+        if (line.startsWith("- ")) {
+          const listItems = [];
+          while (i < lines.length && lines[i].trim().startsWith("- ")) {
+            const content = lines[i].trim().slice(2);
+            const splitIdx = content.indexOf("：");
+            if (splitIdx !== -1) {
+              const label = content.slice(0, splitIdx);
+              const val = content.slice(splitIdx + 1);
+              listItems.push(`<li><span>${renderInlineMd(label)}</span><span>${renderInlineMd(val)}</span></li>`);
+            } else {
+              listItems.push(`<li><span>${renderInlineMd(content)}</span></li>`);
+            }
+            i++;
+          }
+          out.push(`<ul>${listItems.join("")}</ul>`);
+          continue;
+        }
+        if (line.startsWith("*") && line.endsWith("*") && line.length > 2) {
+          out.push(`<p class="md-footer-em">${renderInlineMd(line.slice(1, -1))}</p>`);
+          i++;
+          continue;
+        }
+        out.push(`<p>${renderInlineMd(line)}</p>`);
+        i++;
+      }
+
+      return out.join("");
+    }
+
+    // =========================================================================
+    // 4. 云端 API 通信（支持本地静态预览降级）
+    // =========================================================================
+    async function apiRequest(method, body) {
+      const res = await fetch(SHOP_CONFIG.apiEndpoint, {
+        method,
+        headers: {
+          "x-shop-passcode": state.passcode,
+          ...(body ? { "Content-Type": "application/json" } : {})
+        },
+        ...(body ? { body: JSON.stringify(body) } : {})
+      });
+      const contentType = res.headers.get("content-type") || "";
+      const data = contentType.includes("application/json") ? await res.json().catch(() => ({})) : {};
+      return { res, data };
+    }
+
+    async function verifyAndLoadOrders(passcode) {
+      state.passcode = passcode;
+      if (window.location.protocol === "file:") {
+        if (passcode !== SHOP_CONFIG.localFallbackPasscode) {
+          return { ok: false, status: 401, error: "密码不对哦，再试试看～" };
+        }
+        state.syncMode = "local";
+        state.orders = loadLocalFallbackOrders();
+        return { ok: true };
+      }
+
+      try {
+        const { res, data } = await apiRequest("GET");
+        if (res.status === 401) {
+          return { ok: false, status: 401, error: data.error || "密码不对哦，再试试看～" };
+        }
+        if (res.status === 404) {
+          if (passcode !== SHOP_CONFIG.localFallbackPasscode) {
+            return { ok: false, status: 401, error: "密码不对哦，再试试看～" };
+          }
+          state.syncMode = "local";
+          state.orders = loadLocalFallbackOrders();
+          return { ok: true };
+        }
+        if (!res.ok) {
+          return { ok: false, status: res.status, error: data.error || `连接订单服务失败 (${res.status})` };
+        }
+        state.syncMode = "cloud";
+        state.repoName = data.repo || state.repoName;
+        state.orders = Array.isArray(data.orders) ? data.orders : [];
+        return { ok: true };
+      } catch (_) {
+        if (passcode !== SHOP_CONFIG.localFallbackPasscode) {
+          return { ok: false, status: 401, error: "密码不对哦，再试试看～" };
+        }
+        state.syncMode = "local";
+        state.orders = loadLocalFallbackOrders();
+        return { ok: true };
+      }
+    }
+
+    async function refreshCloudOrders(silent = false) {
+      if (state.loadingOrders) return;
+      state.loadingOrders = true;
+      const btn = $("#refreshOrdersBtn");
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "同步中...";
+      }
+      try {
+        const result = await verifyAndLoadOrders(state.passcode);
+        if (!result.ok && result.status === 401) {
+          lockShop();
+          return;
+        }
+        renderAll();
+        if (!silent) {
+          showToast(state.syncMode === "cloud" ? "已同步 GitHub 最新订单" : "已刷新本地记录");
+        }
+      } finally {
+        state.loadingOrders = false;
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "刷新记录";
+        }
+      }
+    }
+
+    // =========================================================================
+    // 5. 密码门禁控制
+    // =========================================================================
+    function getSavedPasscode() {
+      try {
+        return sessionStorage.getItem(SHOP_CONFIG.passcodeSessionKey) || "";
+      } catch (_) {
+        return "";
+      }
+    }
+
+    function enterUnlockedUI() {
+      try {
+        sessionStorage.setItem(SHOP_CONFIG.passcodeSessionKey, state.passcode);
       } catch (_) {}
       $("#authGate").hidden = true;
       $("#appShell").hidden = false;
       $("#authError").textContent = "";
       $("#passInput").value = "";
+      $("#orderedByInput").value = state.orderedBy;
       renderAll();
     }
 
     function lockShop() {
+      state.passcode = "";
       try {
-        sessionStorage.removeItem(SHOP_CONFIG.unlockStorageKey);
+        sessionStorage.removeItem(SHOP_CONFIG.passcodeSessionKey);
       } catch (_) {}
       closeCartSheet();
       closeReceiptModal();
@@ -1824,14 +2385,26 @@
       $("#passInput").focus();
     }
 
-    $("#authForm").addEventListener("submit", (e) => {
+    $("#authForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const entered = $("#passInput").value.trim();
-      if (entered === SHOP_CONFIG.passcode) {
-        unlockShop();
+      if (!entered) return;
+
+      const submitBtn = $("#authSubmitBtn");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "正在进入...";
+      $("#authError").textContent = "";
+
+      const result = await verifyAndLoadOrders(entered);
+      submitBtn.disabled = false;
+      submitBtn.textContent = "进入小店";
+
+      if (result.ok) {
+        enterUnlockedUI();
         return;
       }
-      $("#authError").textContent = "密码不对哦，再试试看～";
+
+      $("#authError").textContent = result.error || "密码不对哦，再试试看～";
       const card = $("#authCard");
       card.classList.remove("shake");
       void card.offsetWidth;
@@ -1847,7 +2420,7 @@
     });
 
     // =========================================================================
-    // 3. 计算助手
+    // 6. 计算助手 & SVG
     // =========================================================================
     function getCartEntries() {
       return Object.entries(state.cart)
@@ -1868,19 +2441,12 @@
       return Math.max(0, state.remainingBalance - getCartTotalCoins());
     }
 
-    function getSpentCoins() {
-      return SHOP_CONFIG.totalCoins - state.remainingBalance;
-    }
-
     function getCategoryCartCount(catId) {
       return getCartEntries()
         .filter(({ product }) => product.cat === catId)
         .reduce((sum, { qty }) => sum + qty, 0);
     }
 
-    // =========================================================================
-    // 4. SVG 小组件
-    // =========================================================================
     const COIN_ICON_SMALL = `
       <svg class="coin-svg" viewBox="0 0 20 20" fill="none" aria-hidden="true">
         <circle cx="10" cy="10" r="8.8" fill="#FFB82E"/>
@@ -1907,7 +2473,7 @@
     }
 
     // =========================================================================
-    // 5. 渲染逻辑
+    // 7. 渲染逻辑
     // =========================================================================
     function renderAll() {
       renderHeaderAndWallet();
@@ -1921,19 +2487,27 @@
     function renderHeaderAndWallet() {
       const available = getAvailableCoins();
       const cartCoins = getCartTotalCoins();
-      const spent = getSpentCoins();
+      const pendingCount = state.orders.filter((o) => o.status !== "fulfilled").length;
 
       $("#headerAvailableCoins").textContent = available;
-      const walletPill = $("#walletPill");
-      walletPill.classList.toggle("low", available <= 5);
+      $("#walletPill").classList.toggle("low", available <= 5);
 
       const pct = Math.max(0, Math.min(100, (available / SHOP_CONFIG.totalCoins) * 100));
       $("#budgetBarFill").style.width = `${pct}%`;
 
       $("#walletPageAvailable").textContent = available;
       $("#walletStatCart").textContent = cartCoins;
-      $("#walletStatSpent").textContent = spent;
+      $("#walletStatPending").textContent = pendingCount;
       $("#walletStatOrders").textContent = state.orders.length;
+
+      const badge = $("#syncBadge");
+      if (state.syncMode === "cloud") {
+        badge.className = "sync-badge";
+        badge.textContent = `☁ GitHub · ${state.repoName}`;
+      } else {
+        badge.className = "sync-badge local";
+        badge.textContent = "本地缓存模式";
+      }
     }
 
     function renderCategories() {
@@ -2046,9 +2620,7 @@
 
       $("#cartTotalLine").textContent = count > 0 ? `已选 ${total} 金币` : "未选商品";
       $("#cartSubLine").textContent = `剩 ${available} 金币可用`;
-
-      const checkoutBtn = $("#goCheckoutBtn");
-      checkoutBtn.classList.toggle("empty", count === 0);
+      $("#goCheckoutBtn").classList.toggle("empty", count === 0);
     }
 
     function renderCartSheet() {
@@ -2090,8 +2662,37 @@
     }
 
     function renderReceiptHistory() {
+      const allCount = state.orders.length;
+      const pendingOrders = state.orders.filter((o) => o.status !== "fulfilled");
+      const fulfilledOrders = state.orders.filter((o) => o.status === "fulfilled");
+
+      $("#filterAllBtn").textContent = `全部(${allCount})`;
+      $("#filterPendingBtn").textContent = `待兑现(${pendingOrders.length})`;
+      $("#filterFulfilledBtn").textContent = `已兑现(${fulfilledOrders.length})`;
+
+      document.querySelectorAll(".filter-pill").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.filter === state.receiptFilter);
+      });
+
+      const list =
+        state.receiptFilter === "pending"
+          ? pendingOrders
+          : state.receiptFilter === "fulfilled"
+            ? fulfilledOrders
+            : state.orders;
+
       const box = $("#receiptHistoryContainer");
-      if (state.orders.length === 0) {
+      if (list.length === 0) {
+        const emptyTitle =
+          state.receiptFilter === "pending"
+            ? "暂无待兑现的点单"
+            : state.receiptFilter === "fulfilled"
+              ? "还没有已兑现的小票"
+              : "还没有下单小票";
+        const emptyDesc =
+          state.receiptFilter === "all"
+            ? "去菜单挑选喜欢的项目，下单后会自动生成一篇美化 Markdown 小票存入 GitHub，双方都能随时查看。"
+            : "切换其他筛选标签，或去菜单点一单新的小惊喜吧～";
         box.innerHTML = `
           <div class="empty-state">
             <div class="empty-state-icon">
@@ -2100,8 +2701,8 @@
                 <path d="M9 8.5H15M9 12H15M9 15.5H12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
               </svg>
             </div>
-            <h3>还没有下单小票</h3>
-            <p>去菜单挑选喜欢的项目，使用 52 金币下单后会在这里保留每一张可复制的小票。</p>
+            <h3>${emptyTitle}</h3>
+            <p>${emptyDesc}</p>
             <button class="primary-btn" id="emptyGoMenuBtn" type="button">去菜单逛逛</button>
           </div>
         `;
@@ -2110,35 +2711,49 @@
         return;
       }
 
-      box.innerHTML = state.orders.map((order, idx) => {
-        const preview = order.items.map((it) => `${it.name}×${it.qty}`).join("、");
+      box.innerHTML = list.map((order) => {
+        const idx = state.orders.indexOf(order);
+        const isDone = order.status === "fulfilled";
+        const itemsHtml = (order.items || [])
+          .map((it) => `<div class="history-item-row"><span>${escapeHtml(it.name)} ×${it.qty}</span><span>${it.price * it.qty} 金币</span></div>`)
+          .join("");
         return `
-          <div class="history-card">
+          <article class="history-card">
             <div class="history-card-top">
-              <span class="history-order-no">${order.orderNo}</span>
-              <span>${order.timeText}</span>
+              <div class="history-left-meta">
+                <span class="history-order-no">${escapeHtml(order.orderNo)}</span>
+                <span>· ${escapeHtml(order.orderedBy || "点单人")}</span>
+              </div>
+              <span class="status-chip ${isDone ? "fulfilled" : "pending"}">${isDone ? "已兑现 ✓" : "待兑现"}</span>
             </div>
-            <div class="history-items-preview">${escapeHtml(preview)}</div>
+            <div class="history-card-top" style="margin-top:-4px;margin-bottom:8px;">
+              <span>${escapeHtml(order.createdAt)}</span>
+              <span>${escapeHtml(order.path || "")}</span>
+            </div>
+            <div class="history-items-list">${itemsHtml}</div>
+            ${order.note ? `<div class="history-note">备注：${escapeHtml(order.note)}</div>` : ""}
             <div class="history-card-foot">
-              <span class="history-total">实付 ${order.totalCoins} 金币 · 共 ${order.totalCount} 件</span>
+              <span class="history-total">实付 ${order.totalCoins} 金币 · ${order.totalCount} 件</span>
               <div class="history-btns">
                 <button class="mini-pill-btn" data-open-order="${idx}" type="button">看小票</button>
                 <button class="mini-pill-btn primary" data-copy-order="${idx}" type="button">复制</button>
+                <button class="mini-pill-btn ${isDone ? "" : "fulfill"}" data-toggle-order="${idx}" type="button">${isDone ? "改待兑现" : "标记已兑现"}</button>
               </div>
             </div>
-          </div>
+          </article>
         `;
       }).join("");
     }
 
     function updateNavBadges() {
+      const pendingCount = state.orders.filter((o) => o.status !== "fulfilled").length;
       const dot = $("#navReceiptDot");
-      dot.textContent = String(state.orders.length);
-      dot.classList.toggle("visible", state.orders.length > 0);
+      dot.textContent = String(pendingCount);
+      dot.classList.toggle("visible", pendingCount > 0);
     }
 
     // =========================================================================
-    // 6. 购物车与金币核心交互
+    // 8. 购物车与金币核心交互
     // =========================================================================
     function addProduct(id) {
       const item = productMap[id];
@@ -2150,6 +2765,7 @@
         return;
       }
       state.cart[id] = (state.cart[id] || 0) + 1;
+      saveLocalSessionState();
       syncUIAfterCartChange();
     }
 
@@ -2157,6 +2773,7 @@
       if (!state.cart[id]) return;
       state.cart[id] -= 1;
       if (state.cart[id] <= 0) delete state.cart[id];
+      saveLocalSessionState();
       syncUIAfterCartChange();
     }
 
@@ -2184,43 +2801,10 @@
     }
 
     // =========================================================================
-    // 7. 下单与生成可复制小票
+    // 9. 下单生成 .md 存 GitHub & 更新兑现状态
     // =========================================================================
-    function pad2(n) {
-      return String(n).padStart(2, "0");
-    }
-
-    function formatNow(d) {
-      return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
-    }
-
-    function buildReceiptText(order) {
-      const lines = [
-        `====== ${SHOP_CONFIG.shopName} · 订单小票 ======`,
-        `单号：${order.orderNo}`,
-        `时间：${order.timeText}`,
-        `--------------------------------`
-      ];
-
-      order.items.forEach((it, index) => {
-        const sub = it.price * it.qty;
-        const priceLabel = sub === 0 ? "免费(0金币)" : `${sub}金币`;
-        lines.push(`${index + 1}. ${it.name} ×${it.qty}  —  ${priceLabel}`);
-      });
-
-      lines.push(`--------------------------------`);
-      lines.push(`商品总数：${order.totalCount} 件`);
-      lines.push(`本次消费：${order.totalCoins} 金币`);
-      lines.push(`剩余金币：${order.balanceAfter} / ${SHOP_CONFIG.totalCoins} 金币`);
-      if (order.note) {
-        lines.push(`订单备注：${order.note}`);
-      }
-      lines.push(`================================`);
-      lines.push(SHOP_CONFIG.footerText);
-      return lines.join("\n");
-    }
-
-    function submitOrder() {
+    async function submitOrder() {
+      if (state.submittingOrder) return;
       const entries = getCartEntries();
       if (entries.length === 0) {
         showToast("请先挑选至少 1 件商品再下单哦");
@@ -2235,78 +2819,155 @@
         return;
       }
 
-      const now = new Date();
-      const seq = String(state.orders.length + 1).padStart(3, "0");
-      const orderNo = `NO.${now.getFullYear()}${pad2(now.getMonth() + 1)}${pad2(now.getDate())}-${seq}`;
+      const orderedBy = $("#orderedByInput").value.trim() || "点单人";
       const note = $("#orderNoteInput").value.trim();
+      const remainingAfter = state.remainingBalance - totalCoins;
+      state.orderedBy = $("#orderedByInput").value.trim();
+      saveLocalSessionState();
 
-      state.remainingBalance -= totalCoins;
-      const order = {
-        orderNo,
-        timeText: formatNow(now),
-        items: entries.map(({ product, qty }) => ({
-          id: product.id,
-          name: product.name,
-          price: product.price,
-          qty
-        })),
-        totalCoins,
-        totalCount,
-        balanceAfter: state.remainingBalance,
-        note
-      };
-      order.receiptText = buildReceiptText(order);
+      const items = entries.map(({ product, qty }) => ({
+        name: product.name,
+        price: product.price,
+        qty
+      }));
 
-      entries.forEach(({ product, qty }) => {
-        product.sales += qty;
-      });
+      state.submittingOrder = true;
+      const btn = $("#confirmOrderBtn");
+      btn.disabled = true;
+      btn.textContent = "生成小票中...";
 
-      state.orders.unshift(order);
-      state.cart = {};
-      $("#orderNoteInput").value = "";
+      try {
+        let savedOrder;
 
-      closeCartSheet();
+        if (state.syncMode === "cloud") {
+          const { res, data } = await apiRequest("POST", {
+            items,
+            orderedBy,
+            note,
+            totalCoins,
+            totalCount,
+            remainingCoins: remainingAfter
+          });
+          if (res.status === 401) {
+            lockShop();
+            return;
+          }
+          if (!res.ok || !data.order) {
+            showToast(data.error || "保存订单到 GitHub 失败，请重试");
+            return;
+          }
+          savedOrder = data.order;
+        } else {
+          const now = new Date();
+          const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
+          const orderNo = `NO.${now.getFullYear()}${pad2(now.getMonth() + 1)}${pad2(now.getDate())}-${pad2(now.getHours())}${pad2(now.getMinutes())}-${rand}`;
+          savedOrder = {
+            orderNo,
+            createdAt: formatNow(now),
+            orderedBy,
+            totalCount,
+            totalCoins,
+            remainingCoins: remainingAfter,
+            status: "pending",
+            fulfilledAt: "",
+            note,
+            items,
+            path: `orders/${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}-${rand.toLowerCase()}.md`,
+            sha: ""
+          };
+          savedOrder.markdown = buildLocalMarkdown(savedOrder);
+        }
+
+        state.remainingBalance = remainingAfter;
+        state.cart = {};
+        state.orders.unshift(savedOrder);
+        if (state.syncMode === "local") {
+          saveLocalFallbackOrders(state.orders);
+        }
+        saveLocalSessionState();
+        $("#orderNoteInput").value = "";
+
+        closeCartSheet();
+        renderAll();
+        openReceiptModal(savedOrder);
+        showToast(state.syncMode === "cloud" ? "已生成 .md 小票并存入 GitHub ✓" : "小票已生成 ✓");
+      } catch (_) {
+        showToast("网络开小差了，请稍后重试");
+      } finally {
+        state.submittingOrder = false;
+        btn.disabled = false;
+        btn.textContent = "确认下单";
+      }
+    }
+
+    async function toggleOrderStatus(order) {
+      if (!order) return;
+      const nextStatus = order.status === "fulfilled" ? "pending" : "fulfilled";
+
+      if (state.syncMode === "cloud" && order.path) {
+        const { res, data } = await apiRequest("PATCH", {
+          path: order.path,
+          sha: order.sha,
+          status: nextStatus
+        });
+        if (res.status === 401) {
+          lockShop();
+          return null;
+        }
+        if (!res.ok || !data.order) {
+          showToast(data.error || "更新订单状态失败");
+          return null;
+        }
+        const idx = state.orders.findIndex((o) => o.path === order.path || o.orderNo === order.orderNo);
+        if (idx !== -1) state.orders[idx] = data.order;
+        renderAll();
+        showToast(nextStatus === "fulfilled" ? "已标记为「已兑现」并同步 GitHub ✓" : "已恢复为「待兑现」");
+        return data.order;
+      }
+
+      // Local fallback
+      order.status = nextStatus;
+      order.fulfilledAt = nextStatus === "fulfilled" ? formatNow() : "";
+      order.markdown = buildLocalMarkdown(order);
+      saveLocalFallbackOrders(state.orders);
       renderAll();
-      openReceiptModal(order);
+      showToast(nextStatus === "fulfilled" ? "已标记为「已兑现」✓" : "已恢复为「待兑现」");
+      return order;
+    }
+
+    // =========================================================================
+    // 10. 美化 Markdown 小票弹窗
+    // =========================================================================
+    function renderReceiptModalContent(order) {
+      state.currentReceiptOrder = order;
+      const isDone = order.status === "fulfilled";
+      const chip = $("#modalStatusChip");
+      chip.className = `status-chip ${isDone ? "fulfilled" : "pending"}`;
+      chip.textContent = isDone ? "已兑现 ✓" : "待兑现";
+      $("#modalMdPath").textContent = order.path || `${order.orderNo}.md`;
+
+      const md = order.markdown || buildLocalMarkdown(order);
+      $("#receiptVisualPanel").innerHTML = renderMarkdownReceiptHtml(md);
+      $("#receiptRawText").value = buildPlainReceiptText(order);
+      $("#receiptMdText").value = md;
+      $("#toggleStatusBtn").textContent = isDone ? "改为待兑现" : "标记已兑现";
+      $("#copyReceiptBtn").textContent = "一键复制小票";
+      setReceiptModalMode(state.receiptModalMode);
+    }
+
+    function setReceiptModalMode(mode) {
+      state.receiptModalMode = mode;
+      document.querySelectorAll(".receipt-mode-tab").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.rmode === mode);
+      });
+      $("#receiptVisualPanel").hidden = mode !== "visual";
+      $("#receiptRawText").hidden = mode !== "text";
+      $("#receiptMdText").hidden = mode !== "markdown";
     }
 
     function openReceiptModal(order) {
-      state.currentReceiptOrder = order;
-      $("#receiptShopName").textContent = SHOP_CONFIG.shopName;
-      $("#receiptMeta").innerHTML = `单号：${order.orderNo}<br/>时间：${order.timeText}`;
-
-      $("#receiptLines").innerHTML = order.items.map((it) => `
-        <div class="receipt-line">
-          <span class="receipt-line-left">${escapeHtml(it.name)}<span class="receipt-line-qty">×${it.qty}</span></span>
-          <span class="receipt-line-right">${it.price * it.qty} 金币</span>
-        </div>
-      `).join("");
-
-      $("#receiptSummary").innerHTML = `
-        <div class="receipt-sum-row">
-          <span>商品数量</span>
-          <span>${order.totalCount} 件</span>
-        </div>
-        <div class="receipt-sum-row">
-          <span>剩余额度</span>
-          <span>${order.balanceAfter} / ${SHOP_CONFIG.totalCoins} 金币</span>
-        </div>
-        <div class="receipt-sum-row strong">
-          <span>本次消费合计</span>
-          <span>${order.totalCoins} 金币</span>
-        </div>
-      `;
-
-      const remarkEl = $("#receiptRemark");
-      if (order.note) {
-        remarkEl.style.display = "block";
-        remarkEl.textContent = `备注：${order.note}`;
-      } else {
-        remarkEl.style.display = "none";
-      }
-
-      $("#receiptRawText").value = order.receiptText;
-      $("#copyReceiptBtn").textContent = "一键复制小票";
+      state.receiptModalMode = "visual";
+      renderReceiptModalContent(order);
       $("#receiptOverlay").classList.add("open");
     }
 
@@ -2320,9 +2981,7 @@
           await navigator.clipboard.writeText(text);
           return true;
         }
-      } catch (_) {
-        // Fallback below
-      }
+      } catch (_) {}
       const textarea = document.createElement("textarea");
       textarea.value = text;
       textarea.setAttribute("readonly", "");
@@ -2342,7 +3001,7 @@
     }
 
     // =========================================================================
-    // 8. 视图切换 / 抽屉 / 提示
+    // 11. 视图切换 / 抽屉 / 提示
     // =========================================================================
     function switchView(viewName) {
       state.activeView = viewName;
@@ -2357,6 +3016,10 @@
       });
       $("#floatingCartWrap").style.display = viewName === "menu" ? "block" : "none";
       $("#menuToolsRow").style.display = viewName === "menu" ? "flex" : "none";
+
+      if (viewName === "receipts" && state.syncMode === "cloud") {
+        refreshCloudOrders(true);
+      }
     }
 
     function openCartSheet() {
@@ -2368,18 +3031,18 @@
       $("#cartOverlay").classList.remove("open");
     }
 
-    function resetDemo() {
+    function resetRoundCoins() {
       state.remainingBalance = SHOP_CONFIG.totalCoins;
       state.cart = {};
-      state.orders = [];
       state.searchQuery = "";
       $("#searchInput").value = "";
       $("#searchClearBtn").classList.remove("visible");
       $("#orderNoteInput").value = "";
+      saveLocalSessionState();
       closeCartSheet();
       closeReceiptModal();
       renderAll();
-      showToast("已恢复 52 金币，重新开始点单吧～");
+      showToast("已开启新一轮 52 金币（历史小票已保留）");
     }
 
     let toastTimer = null;
@@ -2390,7 +3053,7 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         el.classList.remove("show");
-      }, 2100);
+      }, 2200);
     }
 
     function triggerWalletShake() {
@@ -2400,16 +3063,8 @@
       pill.classList.add("shake");
     }
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
     // =========================================================================
-    // 9. 事件绑定
+    // 12. 事件绑定
     // =========================================================================
     $("#categoryRail").addEventListener("click", (e) => {
       const btn = e.target.closest(".cat-item");
@@ -2480,6 +3135,14 @@
     });
     $("#walletPill").addEventListener("click", () => switchView("wallet"));
 
+    document.querySelectorAll(".filter-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.receiptFilter = btn.dataset.filter;
+        renderReceiptHistory();
+      });
+    });
+    $("#refreshOrdersBtn").addEventListener("click", () => refreshCloudOrders(false));
+
     $("#openCartBtn").addEventListener("click", openCartSheet);
     $("#randomPickBtn").addEventListener("click", randomPickProduct);
     $("#goCheckoutBtn").addEventListener("click", () => {
@@ -2496,6 +3159,7 @@
     $("#clearCartBtn").addEventListener("click", () => {
       if (getCartTotalCount() === 0) return;
       state.cart = {};
+      saveLocalSessionState();
       syncUIAfterCartChange();
       showToast("已清空购物袋");
     });
@@ -2505,16 +3169,39 @@
       if (e.target === $("#receiptOverlay")) closeReceiptModal();
     });
     $("#closeReceiptBtn").addEventListener("click", closeReceiptModal);
-    $("#continueShopBtn").addEventListener("click", closeReceiptModal);
+
+    document.querySelectorAll(".receipt-mode-tab").forEach((btn) => {
+      btn.addEventListener("click", () => setReceiptModalMode(btn.dataset.rmode));
+    });
+
     $("#copyReceiptBtn").addEventListener("click", async () => {
       if (!state.currentReceiptOrder) return;
-      const ok = await copyText(state.currentReceiptOrder.receiptText);
+      const textToCopy =
+        state.receiptModalMode === "markdown"
+          ? (state.currentReceiptOrder.markdown || buildLocalMarkdown(state.currentReceiptOrder))
+          : buildPlainReceiptText(state.currentReceiptOrder);
+      const ok = await copyText(textToCopy);
       if (ok) {
         $("#copyReceiptBtn").textContent = "已复制！快去粘贴吧 ✓";
-        showToast("小票已复制到剪贴板");
+        showToast(state.receiptModalMode === "markdown" ? "Markdown 原文已复制" : "小票已复制到剪贴板");
       } else {
+        setReceiptModalMode("text");
         $("#receiptRawText").select();
         showToast("请长按上方文本框手动复制");
+      }
+    });
+
+    $("#toggleStatusBtn").addEventListener("click", async () => {
+      if (!state.currentReceiptOrder) return;
+      const btn = $("#toggleStatusBtn");
+      btn.disabled = true;
+      btn.textContent = "同步中...";
+      const updated = await toggleOrderStatus(state.currentReceiptOrder);
+      btn.disabled = false;
+      if (updated) {
+        renderReceiptModalContent(updated);
+      } else {
+        renderReceiptModalContent(state.currentReceiptOrder);
       }
     });
 
@@ -2529,22 +3216,38 @@
       if (copyBtn) {
         const order = state.orders[Number(copyBtn.dataset.copyOrder)];
         if (!order) return;
-        const ok = await copyText(order.receiptText);
+        const ok = await copyText(buildPlainReceiptText(order));
         showToast(ok ? "小票已复制到剪贴板" : "复制失败，请点「看小票」手动复制");
+        return;
+      }
+      const toggleBtn = e.target.closest("[data-toggle-order]");
+      if (toggleBtn) {
+        const order = state.orders[Number(toggleBtn.dataset.toggleOrder)];
+        if (!order) return;
+        toggleBtn.disabled = true;
+        toggleBtn.textContent = "同步中...";
+        await toggleOrderStatus(order);
       }
     });
 
-    $("#resetDemoTopBtn").addEventListener("click", resetDemo);
-    $("#resetWalletBtn").addEventListener("click", resetDemo);
+    $("#resetDemoTopBtn").addEventListener("click", resetRoundCoins);
+    $("#resetWalletBtn").addEventListener("click", resetRoundCoins);
     $("#lockShopBtn").addEventListener("click", lockShop);
 
     // Boot
-    if (isUnlocked()) {
-      unlockShop();
-    } else {
+    loadLocalSessionState();
+    (async () => {
+      const savedPass = getSavedPasscode();
+      if (savedPass) {
+        const res = await verifyAndLoadOrders(savedPass);
+        if (res.ok) {
+          enterUnlockedUI();
+          return;
+        }
+      }
       $("#authGate").hidden = false;
       $("#appShell").hidden = true;
-    }
+    })();
   </script>
 </body>
 </html>
