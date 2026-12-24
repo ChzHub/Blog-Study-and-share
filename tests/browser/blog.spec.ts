@@ -99,7 +99,7 @@ for (const width of [375, 768, 1440]) {
 
 test('admin edits content through GitHub without exposing a token to the site', async ({ page }) => {
   const saved: { path: string; body: any }[] = [];
-  const content = { name: '技术手记', englishName: 'THE TECHNICAL JOURNAL', description: '简介', authorName: '作者', authorIntroduction: '介绍', authorBio: '说明', homeHeading: '最近的文章', postsHeading: '文章', tagsHeading: '主题', searchHeading: '搜索', aboutHeading: '关于' };
+  const content = { name: '技术手记', englishName: 'THE TECHNICAL JOURNAL', description: '简介', authorName: '作者', homeHeading: '最近的文章', postsHeading: '文章', tagsHeading: '主题', searchHeading: '搜索' };
   await page.route('https://api.github.com/**', async route => {
     const request = route.request();
     const url = new URL(request.url());
@@ -113,6 +113,8 @@ test('admin edits content through GitHub without exposing a token to the site', 
     if (path === '/repos/ChzHub/Blog-Study-and-share') return route.fulfill({ json: { permissions: { push: true } } });
     if (path.endsWith('/src/content/posts')) return route.fulfill({ json: [] });
     if (path.endsWith('/src/config/content.json')) return route.fulfill({ json: { encoding: 'base64', content: Buffer.from(JSON.stringify(content)).toString('base64'), sha: 'settings-sha' } });
+    if (path.endsWith('/src/config/study.json')) return route.fulfill({ status: 404, json: { message: 'Not Found' } });
+    if (path.endsWith('/public/author.jpg')) return route.fulfill({ json: { sha: 'photo-sha', size: 1234 } });
     return route.fulfill({ status: 404 });
   });
   await page.goto('/admin/');
@@ -131,13 +133,13 @@ test('admin edits content through GitHub without exposing a token to the site', 
   const markdown = Buffer.from(saved[0].body.content, 'base64').toString('utf8');
   expect(markdown).toContain('测试文章');
   expect(markdown).toContain('正文内容');
-  await page.getByRole('button', { name: '站点文案' }).click();
+  await page.getByRole('tab', { name: /站点信息/ }).click();
   await page.getByLabel('首页文章区标题').fill('最新手记');
   await page.getByRole('button', { name: '保存站点文案' }).click();
   await expect(page.locator('#admin-status')).toContainText('站点文案已保存');
   expect(saved[1].body.sha).toBe('settings-sha');
   expect(JSON.parse(Buffer.from(saved[1].body.content, 'base64').toString('utf8')).homeHeading).toBe('最新手记');
-  await page.getByRole('button', { name: '断开连接' }).click();
+  await page.getByRole('button', { name: '退出登录' }).click();
   await expect(page.getByLabel('GitHub 访问令牌')).toHaveValue('');
 });
 
@@ -152,6 +154,8 @@ test('admin preserves existing metadata and refuses conflicting edits', async ({
     if (path.endsWith('/src/content/posts')) return route.fulfill({ json: [{ type: 'file', name: 'old-note.md' }] });
     if (path.endsWith('/src/content/posts/old-note.md')) return route.fulfill({ json: { encoding: 'base64', content: Buffer.from(oldMarkdown).toString('base64'), sha: 'original-sha' } });
     if (path.endsWith('/src/config/content.json')) return route.fulfill({ json: { encoding: 'base64', content: Buffer.from('{}').toString('base64'), sha: 'settings-sha' } });
+    if (path.endsWith('/src/config/study.json')) return route.fulfill({ status: 404, json: { message: 'Not Found' } });
+    if (path.endsWith('/public/author.jpg')) return route.fulfill({ json: { sha: 'photo-sha', size: 1234 } });
     return route.fulfill({ status: 404 });
   });
   await page.goto('/admin/');
@@ -167,4 +171,86 @@ test('admin preserves existing metadata and refuses conflicting edits', async ({
   const markdown = Buffer.from(sent.content, 'base64').toString('utf8');
   expect(markdown).toContain('cover: ../../assets/cover.jpg');
   expect(markdown).toContain('customField: retained');
+});
+
+test('admin password login edits all study desk items and previews markdown', async ({ page }) => {
+  let loggedIn = false;
+  const savedFiles: Array<{ path: string; content: string; sha?: string }> = [];
+  const baseStudy = {
+    desk: { brand: 'YUWEN', subtitle: '· 数字书房', ariaTitle: 'YUWEN 数字书房', hint: '拖动整理桌面　·　点击物件探索', readerEyebrow: 'YUWEN / THE JOURNAL', readerTitle: '全部技术手记' },
+    journal: { label: '技术手记', coverEyebrow: 'T H E   J O U R N A L', coverTitle: '技术手记', coverFooterLeft: 'YUWEN’S STUDY', coverFooterRight: 'VOL. 01', tocEyebrow: 'THE JOURNAL / 目录', tocTitle: '技术手记', emptyText: '第一篇手记，正在酝酿。' },
+    photo: { label: '关于我', frontSignature: 'Yuwen', frontYear: '2026', imageAlt: '个人照片', caption: '', closeLabel: '↶ 翻回正面' },
+    archive: { label: '主题档案', diskBadge: 'ARCHIVE', diskTitle: '主题档案', diskSpec: 'HD 1.44 MB 3.5″', diskStamp: 'YUWEN / ARCHIVE', panelEyebrow: 'ARCHIVE / 主题档案', closeLabel: '合上档案', featured: [{ title: '十日终焉', subtitle: '全时间线与人物图鉴', url: '/ten-days/', showInReader: true }] },
+    note: { label: '最近更新', headerPrefix: '最近更新', openLabel: '打开手记', peelLabel: '撕一张 →', emptyText: '手记筹备中', mode: 'auto', customNotes: [] },
+    coaster: { label: '随机一篇', eyebrow: '☕ 随手一读', emptyText: '第一篇手记，正在酝酿', openLabel: '翻开书', shuffleLabel: '换一篇', customPicks: [] },
+    garden: { label: '数字花园', eyebrow: 'DIGITAL GARDEN', title: '数字花园', description: '', bloomLabel: '再开一次花 ↻' },
+  };
+
+  await page.route('**/api/admin/**', async route => {
+    const req = route.request();
+    const url = new URL(req.url());
+    const action = url.searchParams.get('action');
+    if (action === 'session') {
+      return route.fulfill({ json: { configured: true, authenticated: loggedIn, repo: { owner: 'ChzHub', repo: 'Blog-Study-and-share', branch: 'main' } } });
+    }
+    if (action === 'login' && req.method() === 'POST') {
+      const body = req.postDataJSON();
+      if (body.password !== 'studio-pass') return route.fulfill({ status: 401, json: { error: '密码不正确，请重新输入。' } });
+      loggedIn = true;
+      return route.fulfill({ json: { authenticated: true, repo: { owner: 'ChzHub', repo: 'Blog-Study-and-share', branch: 'main' } } });
+    }
+    if (action === 'logout' && req.method() === 'POST') {
+      loggedIn = false;
+      return route.fulfill({ json: { ok: true } });
+    }
+    if (!loggedIn) return route.fulfill({ status: 401, json: { error: '未登录' } });
+    if (action === 'list-posts') return route.fulfill({ json: { posts: [] } });
+    if (action === 'file' && req.method() === 'GET') {
+      const path = url.searchParams.get('path');
+      if (path === 'src/config/content.json') return route.fulfill({ json: { text: JSON.stringify({ name: '橙子苹果葡萄科技树', englishName: 'THE TECHNICAL JOURNAL', description: '简介', authorName: '作者', homeHeading: '最近的文章', postsHeading: '文章', tagsHeading: '主题', searchHeading: '搜索' }), sha: 'c-sha' } });
+      if (path === 'src/config/study.json') return route.fulfill({ json: { text: JSON.stringify(baseStudy), sha: 's-sha' } });
+      if (path === 'public/author.jpg') return route.fulfill({ json: { sha: 'p-sha', size: 1024, binary: true } });
+      return route.fulfill({ status: 404, json: { error: 'not found' } });
+    }
+    if (action === 'file' && req.method() === 'PUT') {
+      const body = req.postDataJSON();
+      savedFiles.push({ path: body.path, content: body.content, sha: body.sha });
+      return route.fulfill({ json: { sha: 'updated-sha' } });
+    }
+    return route.fulfill({ status: 400, json: { error: 'bad action' } });
+  });
+
+  await page.goto('/admin/');
+  await expect(page.locator('#token-login-details')).not.toHaveAttribute('open', '');
+  await page.getByLabel('书房密码').fill('studio-pass');
+  await page.getByRole('button', { name: '解锁书房' }).click();
+  await expect(page.getByText('已通过书房密码登录')).toBeVisible();
+
+  await page.getByLabel('正文（Markdown）').fill('## 标题\n\n**加粗内容**');
+  await page.getByRole('button', { name: '预览' }).click();
+  await expect(page.locator('#markdown-preview h2')).toHaveText('标题');
+  await expect(page.locator('#markdown-preview strong')).toHaveText('加粗内容');
+
+  await page.getByRole('tab', { name: /书房物件/ }).click();
+  await page.getByLabel('3D 书封中文标题').fill('我的手记');
+  await page.getByRole('tab', { name: /04.*最近更新/ }).click();
+  await page.getByLabel(/自定义便签内容/).fill('第一张桌面便签\n第二张桌面便签');
+  await page.getByRole('tab', { name: /05.*随机一篇/ }).click();
+  await page.getByLabel(/自定义杯垫语录/).fill('慢下来，把事情想透');
+  await page.getByRole('tab', { name: /06.*数字花园/ }).click();
+  await page.getByLabel(/花签说明文案/).fill('持续生长的知识花园');
+  await page.getByRole('button', { name: '保存书房物件配置' }).click();
+  await expect(page.locator('#admin-status')).toContainText('书房物件配置已保存');
+
+  const savedStudy = JSON.parse(savedFiles[0].content);
+  expect(savedFiles[0].path).toBe('src/config/study.json');
+  expect(savedFiles[0].sha).toBe('s-sha');
+  expect(savedStudy.journal.coverTitle).toBe('我的手记');
+  expect(savedStudy.note.customNotes).toEqual(['第一张桌面便签', '第二张桌面便签']);
+  expect(savedStudy.coaster.customPicks).toEqual(['慢下来，把事情想透']);
+  expect(savedStudy.garden.description).toBe('持续生长的知识花园');
+
+  await page.locator('#admin-light').click();
+  await expect(page.locator('.study-admin')).toHaveClass(/night/);
+  expect(await page.evaluate(() => sessionStorage.getItem('study-light'))).toBe('night');
 });

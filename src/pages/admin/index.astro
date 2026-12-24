@@ -1,14 +1,534 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { studyConfig } from '../../config/study';
+const initialStudyJson = JSON.stringify(studyConfig).replace(/</g, '\\u003c');
 ---
-<Base title="内容管理" noindex>
-  <div class="shell admin-page" data-pagefind-ignore>
-    <header class="admin-heading"><div><span class="eyebrow">CONTENT MANAGER</span><h1>内容管理</h1><p>管理站点文案和文章。保存后会提交到 GitHub，由 Vercel 重新构建网站。</p></div><a href="/">返回网站 ↗</a></header>
-    <div id="admin-status" role="status" aria-live="polite" class="admin-status"></div>
-    <section id="login-panel" class="admin-panel"><h2>连接 GitHub</h2><p>使用仅授予本仓库 Contents 读写权限的细粒度访问令牌。令牌只保留在此页面内存中，关闭或刷新页面后需重新输入。</p><form id="login-form"><label for="token">GitHub 访问令牌</label><input id="token" type="password" required autocomplete="off" spellcheck="false" /><button type="submit">连接仓库</button></form><p><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">创建细粒度令牌 ↗</a> · 仓库：ChzHub/Blog-Study-and-share，权限：Contents 读写。</p></section>
-    <div id="manager" hidden><div class="admin-toolbar"><div><strong id="account-name"></strong><span> / ChzHub/Blog-Study-and-share · main</span></div><button type="button" id="logout" class="admin-secondary">断开连接</button></div><div class="admin-tabs" role="group" aria-label="管理内容"><button type="button" data-tab="posts" aria-pressed="true">文章管理</button><button type="button" data-tab="settings" aria-pressed="false">站点文案</button></div>
-      <section id="posts-panel" class="admin-panel"><div class="admin-section-head"><div><h2>文章管理</h2><p>新建或编辑 Markdown 文章。草稿不会出现在网站上。</p></div><button type="button" id="new-post" class="admin-secondary">新建文章</button></div><label for="post-select">选择文章</label><select id="post-select"><option value="">新建文章</option></select><form id="post-form"><div class="admin-grid"><div><label for="slug">文章链接名称</label><input id="slug" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" placeholder="例如 my-first-post" /><small>只用小写英文字母、数字和连字符；保存后不建议修改。</small></div><div><label for="date">发布日期</label><input id="date" required placeholder="2026-11-10 或带时区的 ISO 时间" /></div></div><label for="post-title">文章标题</label><input id="post-title" required /><label for="description">文章摘要</label><textarea id="description" rows="2" required></textarea><label for="tags">标签</label><input id="tags" placeholder="多个标签用英文逗号分隔" /><div class="admin-checks"><label><input type="checkbox" id="draft" /> 草稿</label><label><input type="checkbox" id="featured" /> 精选</label></div><label for="markdown">正文（Markdown）</label><textarea id="markdown" rows="16" required></textarea><label for="import-file">导入 Markdown 文件</label><input id="import-file" type="file" accept=".md,.markdown,text/markdown,text/plain" /><small>可导入包含 frontmatter 的 .md 文件；图片文件需另行放入仓库。</small><div class="admin-actions"><button type="submit">保存文章到 GitHub</button><span>保存后等待自动部署完成。</span></div></form></section>
-      <section id="settings-panel" class="admin-panel" hidden><h2>站点文案</h2><p>修改站点名称、作者信息和主要页面标题。</p><form id="settings-form"><div id="settings-fields"></div><div class="admin-actions"><button type="submit">保存站点文案</button><span>保存后等待自动部署完成。</span></div></form></section>
+<Base title="书房工作台" noindex>
+  <div class="study-admin" data-pagefind-ignore>
+    <script type="application/json" id="initial-study-config" set:html={initialStudyJson}></script>
+    <script is:inline>
+      {
+        const root = document.currentScript.parentElement;
+        try {
+          if (sessionStorage.getItem('study-light') === 'night') {
+            root.classList.add('night');
+            document.querySelector('meta[name=theme-color]')?.setAttribute('content', '#241e19');
+          }
+        } catch {}
+      }
+    </script>
+
+    <header class="admin-bar">
+      <strong class="admin-brand">
+        {studyConfig.desk.brand}
+        <span>· 书房工作台</span>
+      </strong>
+      <div class="admin-bar-actions">
+        <span id="repo-badge" class="admin-repo-badge" hidden></span>
+        <button type="button" id="admin-light" aria-label="切换夜间灯光" aria-pressed="false">☀ 日间</button>
+        <button type="button" id="logout" class="admin-pill-ghost" hidden>退出登录</button>
+        <a href="/" class="admin-pill-dark">← 返回书桌</a>
+      </div>
+    </header>
+
+    <div class="admin-shell">
+      <div id="admin-status" role="status" aria-live="polite" class="admin-status"></div>
+
+      <section id="login-panel" class="admin-card admin-login-card" aria-labelledby="login-heading">
+        <span class="admin-eyebrow">STUDIO ACCESS · 书房密钥</span>
+        <h1 id="login-heading">进入书房工作台</h1>
+        <p class="admin-lead">
+          输入书房管理密码即可在线撰写手记、编辑桌面六件物品内容与更换照片。GitHub 写入令牌仅保留在 Vercel 服务端环境变量中，不暴露给浏览器。
+        </p>
+
+        <div id="server-hint" class="admin-callout" hidden></div>
+
+        <form id="password-login-form" class="admin-form">
+          <div class="admin-field">
+            <label for="admin-password">书房密码</label>
+            <input
+              id="admin-password"
+              type="password"
+              required
+              autocomplete="current-password"
+              placeholder="请输入管理员密码"
+            />
+          </div>
+          <div class="admin-actions">
+            <button type="submit" id="password-login-btn" class="admin-btn-primary">解锁书房</button>
+            <span>登录态默认保持 7 天，随时可右上角退出。</span>
+          </div>
+        </form>
+
+        <details id="token-login-details" class="admin-disclosure">
+          <summary>本地预览 / 开发者：使用 GitHub 访问令牌直连</summary>
+          <p class="admin-subcopy">
+            适用于纯静态本地预览或尚未配置服务端环境变量时。令牌仅留在当前页面内存中，刷新后清除。
+            <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">创建细粒度令牌 ↗</a>
+          </p>
+          <form id="login-form" class="admin-form">
+            <div class="admin-field">
+              <label for="token">GitHub 访问令牌</label>
+              <input id="token" type="password" required autocomplete="off" spellcheck="false" placeholder="github_pat_..." />
+            </div>
+            <div class="admin-actions">
+              <button type="submit" class="admin-btn-secondary">连接仓库</button>
+            </div>
+          </form>
+        </details>
+      </section>
+
+      <div id="manager" hidden>
+        <div class="admin-workspace-head">
+          <div>
+            <span class="admin-eyebrow">YUWEN STUDY STUDIO</span>
+            <h1>书房内容管理</h1>
+          </div>
+          <div class="admin-account-meta">
+            <strong id="account-name"></strong>
+            <span id="repo-target">ChzHub/Blog-Study-and-share · main</span>
+          </div>
+        </div>
+
+        <nav class="admin-tabs" role="tablist" aria-label="管理分区">
+          <button type="button" role="tab" data-tab="posts" aria-selected="true" aria-pressed="true">📘 技术手记</button>
+          <button type="button" role="tab" data-tab="study" aria-selected="false" aria-pressed="false">🪑 书房物件</button>
+          <button type="button" role="tab" data-tab="settings" aria-selected="false" aria-pressed="false">⚙️ 站点信息</button>
+        </nav>
+
+        <!-- Tab 1: Posts -->
+        <section id="posts-panel" class="admin-card">
+          <div class="admin-section-head">
+            <div>
+              <span class="admin-eyebrow">01 · THE JOURNAL</span>
+              <h2>技术手记管理</h2>
+              <p>新建、编辑、预览或删除 Markdown 文章；勾选草稿将暂不在网站公开。</p>
+            </div>
+            <div class="admin-head-actions">
+              <button type="button" id="new-post" class="admin-btn-secondary">+ 新建文章</button>
+              <button type="button" id="delete-post" class="admin-btn-danger" hidden>删除文章</button>
+            </div>
+          </div>
+
+          <div class="admin-post-picker">
+            <label for="post-select">选择文章</label>
+            <select id="post-select"><option value="">新建文章</option></select>
+          </div>
+
+          <form id="post-form" class="admin-form">
+            <div class="admin-grid">
+              <div class="admin-field">
+                <label for="slug">文章链接名称</label>
+                <input id="slug" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" placeholder="例如 my-first-post" />
+                <small>仅限小写英文字母、数字和连字符；发布后建议保持不变。</small>
+              </div>
+              <div class="admin-field">
+                <label for="date">发布日期</label>
+                <input id="date" required placeholder="2026-12-24 或带时区的 ISO 时间" />
+                <small>纯日期按香港时间零点生效。</small>
+              </div>
+            </div>
+
+            <div class="admin-field">
+              <label for="post-title">文章标题</label>
+              <input id="post-title" required placeholder="写一个清晰、耐读的标题" />
+            </div>
+
+            <div class="admin-field">
+              <label for="description">文章摘要</label>
+              <textarea id="description" rows="2" required placeholder="一两句话说明这篇文章解决的问题或记录的想法"></textarea>
+            </div>
+
+            <div class="admin-grid admin-grid-align">
+              <div class="admin-field">
+                <label for="tags">标签</label>
+                <input id="tags" placeholder="多个标签用逗号分隔，例如 AI, 学习方法" />
+              </div>
+              <div class="admin-checks">
+                <label><input type="checkbox" id="draft" /> 草稿（暂不公开）</label>
+                <label><input type="checkbox" id="featured" /> 精选文章</label>
+              </div>
+            </div>
+
+            <div class="admin-editor-header">
+              <label for="markdown">正文（Markdown）</label>
+              <div class="admin-mode-switch" role="group" aria-label="编辑器视图">
+                <button type="button" data-md-mode="write" aria-pressed="true">写作</button>
+                <button type="button" data-md-mode="preview" aria-pressed="false">预览</button>
+              </div>
+            </div>
+            <textarea id="markdown" rows="16" required placeholder="## 问题&#10;&#10;在这里开始写正文…"></textarea>
+            <div id="markdown-preview" class="admin-md-preview" hidden></div>
+
+            <div class="admin-field admin-import-box">
+              <label for="import-file">导入本地 Markdown 文件</label>
+              <input id="import-file" type="file" accept=".md,.markdown,text/markdown,text/plain" />
+              <small>可导入含 frontmatter 的 `.md` 文件（≤ 1 MB）。</small>
+            </div>
+
+            <div class="admin-actions">
+              <button type="submit" class="admin-btn-primary">保存文章到 GitHub</button>
+              <span>保存后会自动提交到仓库并触发 Vercel 重新构建上线。</span>
+            </div>
+          </form>
+        </section>
+
+        <!-- Tab 2: Study 6 Desk Items -->
+        <section id="study-panel" class="admin-card" hidden>
+          <div class="admin-section-head">
+            <div>
+              <span class="admin-eyebrow">02 · DESK OBJECTS</span>
+              <h2>编辑书房桌面物件</h2>
+              <p>选择桌上的任意物件即可修改它的名称、3D 印刷文字、内部条目或个人照片。全部改动统一保存至 <code>src/config/study.json</code>。</p>
+            </div>
+            <div class="admin-head-actions">
+              <button type="button" id="reset-study-defaults" class="admin-btn-secondary">还原默认文案</button>
+            </div>
+          </div>
+
+          <div class="object-picker" role="tablist" aria-label="选择书房物件">
+            <button type="button" role="tab" class="object-chip" data-item-tab="journal" aria-selected="true" aria-pressed="true">
+              <span class="object-num">01</span>
+              <strong>技术手记</strong>
+              <small>书本封面 · 目录</small>
+            </button>
+            <button type="button" role="tab" class="object-chip" data-item-tab="photo" aria-selected="false" aria-pressed="false">
+              <span class="object-num">02</span>
+              <strong>关于我</strong>
+              <small>拍立得 · 个人照片</small>
+            </button>
+            <button type="button" role="tab" class="object-chip" data-item-tab="archive" aria-selected="false" aria-pressed="false">
+              <span class="object-num">03</span>
+              <strong>主题档案</strong>
+              <small>软盘 · 专题入口</small>
+            </button>
+            <button type="button" role="tab" class="object-chip" data-item-tab="note" aria-selected="false" aria-pressed="false">
+              <span class="object-num">04</span>
+              <strong>最近更新</strong>
+              <small>黄色便利贴</small>
+            </button>
+            <button type="button" role="tab" class="object-chip" data-item-tab="coaster" aria-selected="false" aria-pressed="false">
+              <span class="object-num">05</span>
+              <strong>随机一篇</strong>
+              <small>咖啡杯垫 · 语录</small>
+            </button>
+            <button type="button" role="tab" class="object-chip" data-item-tab="garden" aria-selected="false" aria-pressed="false">
+              <span class="object-num">06</span>
+              <strong>数字花园</strong>
+              <small>绿植 · 花签</small>
+            </button>
+            <button type="button" role="tab" class="object-chip" data-item-tab="desk" aria-selected="false" aria-pressed="false">
+              <span class="object-num">00</span>
+              <strong>书桌全局</strong>
+              <small>顶栏 · 阅读模式</small>
+            </button>
+          </div>
+
+          <form id="study-form" class="admin-form">
+            <!-- Item 01: Journal -->
+            <div class="item-pane" data-item-pane="journal">
+              <div class="item-pane-head">
+                <h3>📘 01 · 技术手记（书本）</h3>
+                <p>控制书本在桌面悬浮提示名称、3D 绿色布面封皮烫金文字、目录页标题及空书本提示。</p>
+              </div>
+              <div class="admin-grid">
+                <div class="admin-field">
+                  <label for="st-journal-label">桌面物品名称</label>
+                  <input id="st-journal-label" required />
+                </div>
+                <div class="admin-field">
+                  <label for="st-journal-cover-title">3D 书封中文标题</label>
+                  <input id="st-journal-cover-title" required />
+                </div>
+                <div class="admin-field">
+                  <label for="st-journal-cover-eyebrow">3D 书封顶部英文标</label>
+                  <input id="st-journal-cover-eyebrow" required />
+                </div>
+                <div class="admin-field">
+                  <label for="st-journal-cover-left">3D 书封左下落款</label>
+                  <input id="st-journal-cover-left" required />
+                </div>
+                <div class="admin-field">
+                  <label for="st-journal-cover-right">3D 书封右下卷号</label>
+                  <input id="st-journal-cover-right" required />
+                </div>
+                <div class="admin-field">
+                  <label for="st-journal-toc-eyebrow">目录页眉标</label>
+                  <input id="st-journal-toc-eyebrow" required />
+                </div>
+                <div class="admin-field">
+                  <label for="st-journal-toc-title">目录页标题</label>
+                  <input id="st-journal-toc-title" required />
+                </div>
+                <div class="admin-field">
+                  <label for="st-journal-empty">零篇文章时的书页提示</label>
+                  <input id="st-journal-empty" required />
+                </div>
+              </div>
+            </div>
+
+            <!-- Item 02: Photo -->
+            <div class="item-pane" data-item-pane="photo" hidden>
+              <div class="item-pane-head">
+                <h3>🖼️ 02 · 关于我（拍立得照片）</h3>
+                <p>修改拍立得正面手写签名与年份、背面可选短寄语，并可直接上传新照片替换桌面照片。</p>
+              </div>
+
+              <div class="photo-upload-card">
+                <img id="author-photo-preview" src="/author.jpg" alt="当前作者照片预览" width="112" height="112" />
+                <div class="photo-upload-controls">
+                  <strong>个人照片（public/author.jpg）</strong>
+                  <p>支持 JPG / PNG / WebP，选图后会自动居中裁切为正方形高清 JPEG（800×800）并预览。</p>
+                  <div class="photo-upload-row">
+                    <input id="author-photo-file" type="file" accept="image/jpeg,image/png,image/webp" />
+                    <button type="button" id="upload-author-photo" class="admin-btn-secondary" disabled>上传并更新照片</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="admin-grid">
+                <div class="admin-field">
+                  <label for="st-photo-label">桌面物品名称</label>
+                  <input id="st-photo-label" required />
+                </div>
+                <div class="admin-field">
+                  <label for="st-photo-alt">照片替代描述（alt）</label>
+                  <input id="st-photo-alt" required />
+                </div>
+                <div class="admin-field">
+                  <label for="st-photo-sig">拍立得正面手写签名</label>
+                  <input id="st-photo-sig" required />
+                </div>
+                <div class="admin-field">
+                  <label for="st-photo-year">拍立得正面年份</label>
+                  <input id="st-photo-year" placeholder="例如 2026（留空不显示）" />
+                </div>
+                <div class="admin-field">
+                  <label for="st-photo-close">翻回按钮文案</label>
+                  <input id="st-photo-close" required />
+                </div>
+                <div class="admin-field">
+                  <label for="st-photo-caption">背面短寄语（选填）</label>
+                  <input id="st-photo-caption" placeholder="留空则保持极简纯照片样式" />
+                  <small>留空时背面仅保留照片与翻回按钮。</small>
+                </div>
+              </div>
+            </div>
+
+            <!-- Item 03: Archive Floppy Disk -->
+            <div class="item-pane" data-item-pane="archive" hidden>
+              <div class="item-pane-head">
+                <h3>💾 03 · 主题档案（3.5 寸软盘）</h3>
+                <p>编辑软盘贴纸文字，并自由增删、排序软盘内的特色专题链接（例如《十日终焉》图鉴或外部项目）。已发布文章的标签会自动追加在下方。</p>
+              </div>
+              <div class="admin-grid">
+                <div class="admin-field">
+                  <label for="st-archive-label">桌面物品名称</label>
+                  <input id="st-archive-label" required />
+                </div>
+                <div class="admin-field">
+                  <label for="st-archive-panel-eyebrow">展开档案页眉</label>
+                  <input id="st-archive-panel-eyebrow" required />
+                </div>
+                <div class="admin-field">
+                  <label for="st-archive-badge">3D 软盘英文标</label>
+                  <input id="st-archive-badge" required />
+                </div>
+                <div class="admin-field">
+                  <label for="st-archive-title">3D 软盘中文标题</label>
+                  <input id="st-archive-title" required />
+                </div>
+                <div class="admin-field">
+                  <label for="st-archive-spec">3D 软盘底部规格字样</label>
+                  <input id="st-archive-spec" required />
+                </div>
+                <div class="admin-field">
+                  <label for="st-archive-stamp">3D 软盘翻开背面印字</label>
+                  <input id="st-archive-stamp" required />
+                </div>
+                <div class="admin-field">
+                  <label for="st-archive-close">合上按钮文案</label>
+                  <input id="st-archive-close" required />
+                </div>
+              </div>
+
+              <div class="featured-editor">
+                <div class="featured-editor-head">
+                  <div>
+                    <strong>软盘特色专题条目</strong>
+                    <small>支持站内路径（如 <code>/ten-days/</code>）或完整 <code>https://</code> 链接。</small>
+                  </div>
+                  <button type="button" id="add-featured-item" class="admin-btn-secondary">+ 添加专题</button>
+                </div>
+                <div id="featured-list" class="featured-list"></div>
+              </div>
+            </div>
+
+            <!-- Item 04: Sticky Note -->
+            <div class="item-pane" data-item-pane="note" hidden>
+              <div class="item-pane-head">
+                <h3>📝 04 · 最近更新（桌面黄色便利贴）</h3>
+                <p>默认自动读取最新手记标题；你也可以写几条书桌便签（近况、待办或随想），零篇文章时同样可以一张张撕下来看。</p>
+              </div>
+              <div class="admin-grid">
+                <div class="admin-field">
+                  <label for="st-note-label">桌面物品名称</label>
+                  <input id="st-note-label" required />
+                </div>
+                <div class="admin-field">
+                  <label for="st-note-prefix">3D 便签顶部前缀</label>
+                  <input id="st-note-prefix" required />
+                </div>
+                <div class="admin-field">
+                  <label for="st-note-mode">便签内容来源</label>
+                  <select id="st-note-mode">
+                    <option value="auto">自动显示最新文章（无文章时展示下方自定义便签）</option>
+                    <option value="custom">始终展示下方自定义便签</option>
+                  </select>
+                </div>
+                <div class="admin-field">
+                  <label for="st-note-empty">空态默认便签文案</label>
+                  <input id="st-note-empty" required />
+                </div>
+                <div class="admin-field">
+                  <label for="st-note-open">打开按钮文案</label>
+                  <input id="st-note-open" required />
+                </div>
+                <div class="admin-field">
+                  <label for="st-note-peel">撕便签按钮文案</label>
+                  <input id="st-note-peel" required />
+                </div>
+              </div>
+              <div class="admin-field">
+                <label for="st-note-custom">自定义便签内容（每行一张便签）</label>
+                <textarea id="st-note-custom" rows="5" placeholder="例如：&#10;正在整理第一篇系统架构手记&#10;《十日终焉》图鉴已上线，点击软盘进入"></textarea>
+                <small>填写 2 行以上时，即可在桌面点击「撕一张」连续翻看。</small>
+              </div>
+            </div>
+
+            <!-- Item 05: Coffee Coaster -->
+            <div class="item-pane" data-item-pane="coaster" hidden>
+              <div class="item-pane-head">
+                <h3>☕ 05 · 随机一篇（咖啡杯垫）</h3>
+                <p>有文章时随机抽取手记；你也可以提前写几句杯垫灵感短句，无文章时点「换一篇」随机轮播。</p>
+              </div>
+              <div class="admin-grid">
+                <div class="admin-field">
+                  <label for="st-coaster-label">桌面物品名称</label>
+                  <input id="st-coaster-label" required />
+                </div>
+                <div class="admin-field">
+                  <label for="st-coaster-eyebrow">杯垫顶部小字</label>
+                  <input id="st-coaster-eyebrow" required />
+                </div>
+                <div class="admin-field">
+                  <label for="st-coaster-empty">无内容时的默认提示</label>
+                  <input id="st-coaster-empty" required />
+                </div>
+                <div class="admin-field">
+                  <label for="st-coaster-open">翻开书按钮文案</label>
+                  <input id="st-coaster-open" required />
+                </div>
+                <div class="admin-field">
+                  <label for="st-coaster-shuffle">换一篇按钮文案</label>
+                  <input id="st-coaster-shuffle" required />
+                </div>
+              </div>
+              <div class="admin-field">
+                <label for="st-coaster-picks">自定义杯垫语录（每行一条，无文章时随机展示）</label>
+                <textarea id="st-coaster-picks" rows="5" placeholder="例如：&#10;慢慢写，把复杂问题讲清楚&#10;每一次复盘，都是下一次出发的底气"></textarea>
+              </div>
+            </div>
+
+            <!-- Item 06: Digital Garden Plant -->
+            <div class="item-pane" data-item-pane="garden" hidden>
+              <div class="item-pane-head">
+                <h3>🪴 06 · 数字花园（绿植花签）</h3>
+                <p>定制点击盆栽开花后浮现的花签标题、说明文字与按钮文案。</p>
+              </div>
+              <div class="admin-grid">
+                <div class="admin-field">
+                  <label for="st-garden-label">桌面物品名称</label>
+                  <input id="st-garden-label" required />
+                </div>
+                <div class="admin-field">
+                  <label for="st-garden-eyebrow">花签英文眉标</label>
+                  <input id="st-garden-eyebrow" required />
+                </div>
+                <div class="admin-field">
+                  <label for="st-garden-title">花签主标题</label>
+                  <input id="st-garden-title" required />
+                </div>
+                <div class="admin-field">
+                  <label for="st-garden-bloom">开花按钮文案</label>
+                  <input id="st-garden-bloom" required />
+                </div>
+              </div>
+              <div class="admin-field">
+                <label for="st-garden-desc">花签说明文案（选填）</label>
+                <input id="st-garden-desc" placeholder="留空则自动统计「X 篇手记 · Y 个主题」" />
+              </div>
+            </div>
+
+            <!-- Item 00: Desk Global -->
+            <div class="item-pane" data-item-pane="desk" hidden>
+              <div class="item-pane-head">
+                <h3>🏠 00 · 书桌顶栏与阅读模式</h3>
+                <p>控制书房左上角品牌徽标、桌面提示语以及切换至阅读模式时的页面标题。</p>
+              </div>
+              <div class="admin-grid">
+                <div class="admin-field">
+                  <label for="st-desk-brand">书房品牌名</label>
+                  <input id="st-desk-brand" required />
+                </div>
+                <div class="admin-field">
+                  <label for="st-desk-subtitle">品牌副标</label>
+                  <input id="st-desk-subtitle" placeholder="例如 · 数字书房" />
+                </div>
+                <div class="admin-field">
+                  <label for="st-desk-aria">页面主标题（无障碍读屏）</label>
+                  <input id="st-desk-aria" required />
+                </div>
+                <div class="admin-field">
+                  <label for="st-desk-hint">桌面操作提示</label>
+                  <input id="st-desk-hint" required />
+                </div>
+                <div class="admin-field">
+                  <label for="st-desk-reader-eyebrow">阅读模式英文眉标</label>
+                  <input id="st-desk-reader-eyebrow" required />
+                </div>
+                <div class="admin-field">
+                  <label for="st-desk-reader-title">阅读模式主标题</label>
+                  <input id="st-desk-reader-title" required />
+                </div>
+              </div>
+            </div>
+
+            <div class="admin-actions admin-save-footer">
+              <button type="submit" class="admin-btn-primary">保存书房物件配置</button>
+              <span>保存后会写入 <code>src/config/study.json</code> 并触发 Vercel 自动构建。</span>
+            </div>
+          </form>
+        </section>
+
+        <!-- Tab 3: Site Metadata -->
+        <section id="settings-panel" class="admin-card" hidden>
+          <div class="admin-section-head">
+            <div>
+              <span class="admin-eyebrow">03 · SITE METADATA</span>
+              <h2>站点信息与 SEO 文案</h2>
+              <p>修改站点元数据名称、搜索引擎描述、作者署名以及文章/标签/搜索内页标题（保存至 <code>src/config/content.json</code>）。</p>
+            </div>
+          </div>
+          <form id="settings-form" class="admin-form">
+            <div id="settings-fields" class="admin-grid"></div>
+            <div class="admin-actions">
+              <button type="submit" class="admin-btn-primary">保存站点文案</button>
+              <span>保存后等待自动部署完成。</span>
+            </div>
+          </form>
+        </section>
+      </div>
     </div>
   </div>
   <script src="../../scripts/admin.js"></script>

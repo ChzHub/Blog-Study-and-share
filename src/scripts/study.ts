@@ -1,6 +1,15 @@
 import { bindBook } from './folio';
 import * as T from 'three';
 import { models } from './models';
+import { defaultStudyConfig, normalizeStudyConfig, type StudyConfig } from '../config/study';
+
+function readStudyConfig(desk: HTMLElement): StudyConfig {
+  try {
+    const raw = desk.querySelector('[data-study-config]')?.textContent;
+    if (raw) return normalizeStudyConfig(JSON.parse(raw));
+  } catch {}
+  return defaultStudyConfig;
+}
 
 export function mount(desk: HTMLElement) {
   const canvas = desk.querySelector('canvas')!;
@@ -37,12 +46,17 @@ export function mount(desk: HTMLElement) {
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
   scene.add(floor, sun, fill);
-  const rig = models(
-    Array.from(
-      desk.querySelectorAll('.paper-text article'),
-      (a) => a.querySelector('h2')!.textContent!,
-    ),
+  const config = readStudyConfig(desk);
+  const postTitles = Array.from(
+    desk.querySelectorAll('.paper-text article'),
+    (a) => a.querySelector('h2')!.textContent!,
   );
+  const useCustomNotes =
+    config.note.customNotes.length > 0 &&
+    (config.note.mode === 'custom' || postTitles.length === 0);
+  const noteItems = useCustomNotes ? config.note.customNotes : postTitles;
+  const coasterItems = postTitles.length > 0 ? postTitles : config.coaster.customPicks;
+  const rig = models(noteItems, config);
   const { groups } = rig;
   const hits = Array.from(
     desk.querySelectorAll<HTMLButtonElement>('.study-hit'),
@@ -361,11 +375,12 @@ export function mount(desk: HTMLElement) {
     });
   }
   function shuffle() {
-    if (titles.length)
+    if (coasterItems.length > 1)
       pick =
-        (pick + 1 + Math.floor(Math.random() * (titles.length - 1))) %
-        titles.length;
-    get('[data-pick]').textContent = titles[pick] || '第一篇手记，正在酝酿';
+        (pick + 1 + Math.floor(Math.random() * (coasterItems.length - 1))) %
+        coasterItems.length;
+    else pick = 0;
+    get('[data-pick]').textContent = coasterItems[pick] || config.coaster.emptyText;
   }
   async function open(i: number) {
     if (!idle()) return;
@@ -411,7 +426,7 @@ export function mount(desk: HTMLElement) {
     if (bounds[last].isEmpty()) measureHit(groups[last], last);
     desk.dataset.state = 'idle';
     desk.classList.remove('show-toc', 'single');
-    hint.textContent = '拖动整理桌面　·　点击物件探索';
+    hint.textContent = config.desk.hint;
     hits.forEach((b) => (b.hidden = false));
     resetButton.hidden = false;
     back.hidden = true;
@@ -439,17 +454,21 @@ export function mount(desk: HTMLElement) {
     else if (active === 5) get('[data-bloom]').click();
   });
   async function peel() {
-    if (!opened() || active !== 3 || titles.length < 2) return;
+    if (!opened() || active !== 3 || noteItems.length < 2) return;
     desk.dataset.state = 'peeling';
     await animate(840, rig.notes.peel);
-    sticky = (sticky + 1) % titles.length;
+    sticky = (sticky + 1) % noteItems.length;
     rig.notes.advance(sticky);
     desk.dataset.state = 'open';
     draw();
   }
   get('[data-peel]').onclick = peel;
-  get('[data-note]').onclick = () => void toBook(sticky);
-  get('[data-coffee]').onclick = () => void toBook(pick);
+  get('[data-note]').onclick = () => {
+    if (!useCustomNotes && titles.length) void toBook(sticky);
+  };
+  get('[data-coffee]').onclick = () => {
+    if (titles.length) void toBook(pick);
+  };
   get('[data-shuffle]').onclick = shuffle;
   get('[data-bloom]').onclick = async () => {
     if (!opened()) return;
@@ -457,8 +476,10 @@ export function mount(desk: HTMLElement) {
     await animate(1150, (t) => rig.bloom(Math.abs(2 * t - 1)));
     desk.dataset.state = 'open';
   };
-  get('[data-shuffle]').hidden = get('[data-peel]').hidden = titles.length < 2;
-  get('[data-coffee]').hidden = get('[data-note]').hidden = !titles.length;
+  get('[data-peel]').hidden = noteItems.length < 2;
+  get('[data-note]').hidden = useCustomNotes || !titles.length;
+  get('[data-shuffle]').hidden = coasterItems.length < 2;
+  get('[data-coffee]').hidden = !titles.length;
   let touchY = 0;
   work.addEventListener('pointerdown', (e) => {
     touchY = e.clientY;

@@ -6,14 +6,15 @@ const { title, description = site.description, image = '/og-default.png', articl
 const pageTitle = title ? `${title} · ${site.name}` : `${site.name} — 记录，思考，生长`;
 const canonical = new URL(Astro.url.pathname, site.url).href;
 const pathname = Astro.url.pathname;
+const isStudySurface = pathname === '/' || pathname === '/admin/';
 ---
 <!doctype html>
 <html lang={site.language}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content={pathname === '/' ? 'light dark' : 'dark'} />
-    <meta name="theme-color" content={pathname === '/' ? '#e8dfcf' : '#111923'} />
+    <meta name="color-scheme" content={isStudySurface ? 'light dark' : 'dark'} />
+    <meta name="theme-color" content={isStudySurface ? '#e8dfcf' : '#111923'} />
     <!-- The browser checks navigation opt-in before external stylesheets arrive. -->
     <style is:inline>@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
     <title>{pageTitle}</title>

@@ -1,0 +1,69 @@
+{
+  "desk": {
+    "brand": "YUWEN",
+    "subtitle": "· 数字书房",
+    "ariaTitle": "YUWEN 数字书房",
+    "hint": "拖动整理桌面　·　点击物件探索",
+    "readerEyebrow": "YUWEN　 /　 THE JOURNAL",
+    "readerTitle": "全部技术手记"
+  },
+  "journal": {
+    "label": "技术手记",
+    "coverEyebrow": "T H E   J O U R N A L",
+    "coverTitle": "技术手记",
+    "coverFooterLeft": "YUWEN’S STUDY",
+    "coverFooterRight": "VOL. 01",
+    "tocEyebrow": "THE JOURNAL　/　目 录",
+    "tocTitle": "技术手记",
+    "emptyText": "第一篇手记，正在酝酿。"
+  },
+  "photo": {
+    "label": "关于我",
+    "frontSignature": "Yuwen",
+    "frontYear": "2026",
+    "imageAlt": "个人照片",
+    "caption": "",
+    "closeLabel": "↶ 翻回正面"
+  },
+  "archive": {
+    "label": "主题档案",
+    "diskBadge": "ARCHIVE",
+    "diskTitle": "主题档案",
+    "diskSpec": "HD  1.44 MB             3.5″",
+    "diskStamp": "YUWEN   /   ARCHIVE",
+    "panelEyebrow": "ARCHIVE　/　主题档案",
+    "closeLabel": "合上档案",
+    "featured": [
+      {
+        "title": "十日终焉",
+        "subtitle": "全时间线与人物图鉴",
+        "url": "/ten-days/",
+        "showInReader": true
+      }
+    ]
+  },
+  "note": {
+    "label": "最近更新",
+    "headerPrefix": "最近更新",
+    "openLabel": "打开手记",
+    "peelLabel": "撕一张 →",
+    "emptyText": "手记筹备中",
+    "mode": "auto",
+    "customNotes": []
+  },
+  "coaster": {
+    "label": "随机一篇",
+    "eyebrow": "☕　随手一读",
+    "emptyText": "第一篇手记，正在酝酿",
+    "openLabel": "翻开书",
+    "shuffleLabel": "换一篇",
+    "customPicks": []
+  },
+  "garden": {
+    "label": "数字花园",
+    "eyebrow": "DIGITAL GARDEN",
+    "title": "数字花园",
+    "description": "",
+    "bloomLabel": "再开一次花 ↻"
+  }
+}

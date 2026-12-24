@@ -1,14 +1,26 @@
 ---
 import { render } from 'astro:content';
 import { getTags, postUrl, formatDate, readingTime, type Post } from '../lib/posts';
+import { studyConfig } from '../config/study';
 interface Props { posts: Post[] }
 const { posts } = Astro.props;
-const items = ['技术手记', '关于我', '主题档案', '最近更新', '随机一篇', '数字花园'];
-const atlasUrl = '/ten-days/';
+const items = [
+  studyConfig.journal.label,
+  studyConfig.photo.label,
+  studyConfig.archive.label,
+  studyConfig.note.label,
+  studyConfig.coaster.label,
+  studyConfig.garden.label,
+];
+const featuredArchive = studyConfig.archive.featured;
+const readerFeatured = featuredArchive.filter((item) => item.showInReader);
+const isExternal = (url: string) => /^https?:\/\//i.test(url);
 const tags = getTags(posts);
 const pages = await Promise.all(posts.map(post => render(post)));
+const serializedConfig = JSON.stringify(studyConfig).replace(/</g, '\\u003c');
 ---
 <div class="study" data-pagefind-ignore>
+  <script type="application/json" data-study-config set:html={serializedConfig}></script>
   <script is:inline>
     // Set the first frame before parsing the reader. Without JS it stays visible.
     {
@@ -38,11 +50,11 @@ const pages = await Promise.all(posts.map(post => render(post)));
     }
   </script>
   <section class="worktop" aria-label="互动书桌" hidden>
-    <h1 class="sr-only">YUWEN 数字书房</h1>
+    <h1 class="sr-only">{studyConfig.desk.ariaTitle}</h1>
     <canvas aria-hidden="true"></canvas>
     <div class="study-bar">
-      <strong>YUWEN <span>· 数字书房</span></strong>
-      <small data-hint>拖动整理桌面　·　点击物件探索</small>
+      <strong>{studyConfig.desk.brand} {studyConfig.desk.subtitle && <span>{studyConfig.desk.subtitle}</span>}</strong>
+      <small data-hint>{studyConfig.desk.hint}</small>
       <button data-reset><span aria-hidden="true">↺</span> 整理</button>
       <button data-back hidden>← 放回</button>
       <button data-light aria-label="夜间灯光" aria-pressed="false">☀ 日间</button>
@@ -50,8 +62,8 @@ const pages = await Promise.all(posts.map(post => render(post)));
     </div>
     {items.map((label,i) => <button class="study-hit" data-index={i} aria-label={label}><span>{label}</span></button>)}
     <div class="inscription contents" data-face="0" hidden>
-      <small>THE JOURNAL　/　目 录</small>
-      <h2>技术手记</h2>
+      <small>{studyConfig.journal.tocEyebrow}</small>
+      <h2>{studyConfig.journal.tocTitle}</h2>
       <div class="categories">
         <button data-category="">全部</button>
         {tags.map(({name}) => <button data-category={name}>{name}</button>)}
@@ -67,44 +79,53 @@ const pages = await Promise.all(posts.map(post => render(post)));
           <h2>{posts[i].data.title}</h2>
           <Content />
         </article>)}
-        {!posts.length && <p>第一篇手记，正在酝酿。</p>}
+        {!posts.length && <p>{studyConfig.journal.emptyText}</p>}
       </div>
       <div class="folio-nav"><button data-prev>← 上一页</button><button data-next>下一页 →</button></div>
     </div>
     <div class="inscription postcard" data-face="1" hidden>
-      <img src="/author.jpg" alt="个人照片" width="80" height="80" loading="lazy" decoding="async" />
-      <button data-close>↶ 翻回正面</button>
+      <img src="/author.jpg" alt={studyConfig.photo.imageAlt} width="80" height="80" loading="lazy" decoding="async" />
+      {studyConfig.photo.caption && <p class="postcard-caption">{studyConfig.photo.caption}</p>}
+      <button data-close>{studyConfig.photo.closeLabel}</button>
     </div>
     <div class="inscription archive" data-face="2" hidden>
-      <small>ARCHIVE　/　主题档案</small>
+      <small>{studyConfig.archive.panelEyebrow}</small>
       <div>
-        <a href={atlasUrl}>十日终焉<span>全时间线与人物图鉴　→</span></a>
+        {featuredArchive.map((entry) => (
+          <a href={entry.url} target={isExternal(entry.url) ? '_blank' : undefined} rel={isExternal(entry.url) ? 'noopener noreferrer' : undefined}>
+            {entry.title}<span>{entry.subtitle ? `${entry.subtitle}　→` : '→'}</span>
+          </a>
+        ))}
         {tags.map(({name,count}) => <button data-topic={name}>{name}<span>{count} 篇　→</span></button>)}
       </div>
-      <button data-close>合上档案</button>
+      <button data-close>{studyConfig.archive.closeLabel}</button>
     </div>
     <div class="inscription note" data-face="3" hidden>
-      <button data-note>打开手记</button><button data-peel>撕一张 →</button>
+      <button data-note>{studyConfig.note.openLabel}</button><button data-peel>{studyConfig.note.peelLabel}</button>
     </div>
     <div class="inscription coaster" data-face="4" hidden>
-      <small>☕　随手一读</small>
+      <small>{studyConfig.coaster.eyebrow}</small>
       <h2 data-pick></h2>
-      <div><button data-coffee>翻开书</button><button data-shuffle>换一篇</button></div>
+      <div><button data-coffee>{studyConfig.coaster.openLabel}</button><button data-shuffle>{studyConfig.coaster.shuffleLabel}</button></div>
     </div>
     <div class="inscription marker" data-face="5" hidden>
-      <small>DIGITAL GARDEN</small>
-      <h2>数字花园</h2>
-      <p>{posts.length} 篇手记　·　{tags.length} 个主题</p>
-      <button data-bloom>再开一次花 ↻</button>
+      <small>{studyConfig.garden.eyebrow}</small>
+      <h2>{studyConfig.garden.title}</h2>
+      <p>{studyConfig.garden.description || `${posts.length} 篇手记　·　${tags.length} 个主题`}</p>
+      <button data-bloom>{studyConfig.garden.bloomLabel}</button>
     </div>
   </section>
   <section class="study-reader" aria-label="阅读模式">
     <nav><button data-desk hidden>← 返回书桌</button><button data-list hidden>← 全部手记</button></nav>
     <div class="reader-article" hidden></div>
     <div class="reader-list">
-      <small>YUWEN　 /　 THE JOURNAL</small>
-      <h1>全部技术手记</h1>
-      <a href={atlasUrl}><h2>十日终焉 · 全时间线与人物图鉴 <span>→</span></h2></a>
+      <small>{studyConfig.desk.readerEyebrow}</small>
+      <h1>{studyConfig.desk.readerTitle}</h1>
+      {readerFeatured.map((entry) => (
+        <a href={entry.url} target={isExternal(entry.url) ? '_blank' : undefined} rel={isExternal(entry.url) ? 'noopener noreferrer' : undefined}>
+          <h2>{entry.subtitle ? `${entry.title} · ${entry.subtitle}` : entry.title} <span>→</span></h2>
+        </a>
+      ))}
       {posts.map((post,i) => <a href={postUrl(post)} data-entry={i}>
         <small>{formatDate(post.data.pubDate)}　/　{post.data.tags.join(' · ')}　/　{readingTime(post.body)} 分钟</small>
         <h2>{post.data.title} <span>↗</span></h2><p>{post.data.description}</p>

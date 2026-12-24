@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { defaultStudyConfig, type StudyConfig } from '../config/study';
 
 type Surface = string | T.MeshStandardMaterial;
 const tau = Math.PI * 2;
@@ -143,7 +144,7 @@ function batchRigid(group: T.Group) {
     mesh(group, merged, finish);
   }
 }
-function journal(g: T.Group, cover: T.Group) {
+function journal(g: T.Group, cover: T.Group, copy: StudyConfig['journal']) {
   const linen = '#253d34';
   box(g, 2.98, 0.11, 4.29, 0.05, linen, 0, 0.06, 0);
   box(g, 2.84, 0.4, 4.12, 0.045, '#af9168', 0, 0.3, 0);
@@ -206,10 +207,10 @@ function journal(g: T.Group, cover: T.Group) {
       c.fillRect(0, 0, 65, 1008);
       c.fillStyle = '#edce89';
       c.font = '24px Georgia';
-      c.fillText('T H E   J O U R N A L', 100, 134);
+      c.fillText(copy.coverEyebrow, 100, 134, 520);
       c.font = 'bold 92px SimSun,serif';
       c.fillStyle = '#fff1cb';
-      c.fillText('技术手记', 92, 265);
+      c.fillText(copy.coverTitle, 92, 265, 520);
       c.fillStyle = '#e7bf73';
       c.fillRect(102, 324, 86, 5);
       c.strokeStyle = '#d7b97e';
@@ -230,13 +231,15 @@ function journal(g: T.Group, cover: T.Group) {
       c.arc(486, 468, 36, 0, tau);
       c.fill();
       c.font = '24px Georgia';
-      c.fillText('YUWEN’S STUDY', 100, 914);
-      c.fillText('VOL. 01', 537, 914);
+      c.fillText(copy.coverFooterLeft, 100, 914, 380);
+      c.textAlign = 'right';
+      c.fillText(copy.coverFooterRight, 635, 914, 180);
+      c.textAlign = 'left';
     }),
     1.48,
   );
 }
-function photo(g: T.Group) {
+function photo(g: T.Group, copy: StudyConfig['photo']) {
   box(g, 2.4, 0.04, 3, 0.018, '#fffdf5', 0, 0.03, 0);
   label(
     g,
@@ -279,9 +282,13 @@ function photo(g: T.Group) {
       grain(c, 25);
       c.fillStyle = '#302e28';
       c.font = 'italic bold 57px Georgia';
-      c.fillText('Yuwen', 44, 671);
-      c.font = '26px Georgia';
-      c.fillText('2026', 467, 666);
+      c.fillText(copy.frontSignature, 44, 671, 390);
+      if (copy.frontYear) {
+        c.font = '26px Georgia';
+        c.textAlign = 'right';
+        c.fillText(copy.frontYear, 548, 666, 130);
+        c.textAlign = 'left';
+      }
     }),
   );
   box(
@@ -300,7 +307,7 @@ function photo(g: T.Group) {
     -1.44,
   ).rotation.y = -0.06;
 }
-function disk(base: T.Group, g: T.Group) {
+function disk(base: T.Group, g: T.Group, copy: StudyConfig['archive']) {
   box(base, 2.43, 0.09, 2.35, 0.044, '#35383b', 0, 0.05, 0);
   box(base, 2.27, 0.021, 2.18, 0.009, '#e3ceb1', 0, 0.099, 0.01);
   box(base, 2.21, 0.02, 2.13, 0.009, '#fff4d7', 0, 0.115, 0.02);
@@ -342,11 +349,11 @@ function disk(base: T.Group, g: T.Group) {
       c.fillRect(0, 0, 573, 49);
       c.fillStyle = '#252527';
       c.font = 'bold 43px monospace';
-      c.fillText('ARCHIVE', 34, 125);
+      c.fillText(copy.diskBadge, 34, 125, 505);
       c.font = 'bold 41px SimSun,serif';
-      c.fillText('主题档案', 34, 191);
+      c.fillText(copy.diskTitle, 34, 191, 505);
       c.font = '26px monospace';
-      c.fillText('HD  1.44 MB             3.5″', 34, 355);
+      c.fillText(copy.diskSpec, 34, 355, 505);
       for (let i = 0; i < 3; i++) c.fillRect(30, 222 + 40 * i, 513, 1);
       grain(c, 13);
     }),
@@ -362,7 +369,9 @@ function disk(base: T.Group, g: T.Group) {
     paint(480, 115, (c) => {
       c.fillStyle = '#e9ddbf';
       c.font = '28px monospace';
-      c.fillText('YUWEN   /   ARCHIVE', 78, 70);
+      c.textAlign = 'center';
+      c.fillText(copy.diskStamp, 240, 70, 440);
+      c.textAlign = 'left';
     }),
     0,
     0.44,
@@ -370,13 +379,13 @@ function disk(base: T.Group, g: T.Group) {
   stamp.rotation.x = Math.PI / 2;
   for (const part of g.children) part.position.z += 1.18;
 }
-function noteTexture(title: string, index: number, total: number) {
+function noteTexture(title: string, index: number, total: number, headerPrefix: string) {
   return paint(600, 600, (c) => {
     c.fillStyle = '#ffea8c';
     c.fillRect(0, 0, 600, 600);
     c.fillStyle = '#87551c';
     c.font = 'bold 31px monospace';
-    c.fillText('最近更新   /   ' + (index + 1) + ' OF ' + total, 44, 95);
+    c.fillText(`${headerPrefix}   /   ${index + 1} OF ${total}`, 44, 95, 512);
     c.fillStyle = '#483720';
     c.font = 'bold 51px KaiTi,serif';
     let line = '',
@@ -860,10 +869,10 @@ function turningPage(book: T.Group) {
   }
   return { printSide, bend };
 }
-function sticky(g: T.Group, titles: string[]) {
+function sticky(g: T.Group, titles: string[], copy: StudyConfig['note']) {
   box(g, 2.25, 0.19, 2.25, 0.038, '#edc961', 0, 0.104, 0);
   const get = (i: number) =>
-    noteTexture(titles[i] ?? '手记筹备中', i, titles.length);
+    noteTexture(titles[i] ?? copy.emptyText, i, titles.length, copy.headerPrefix);
   const lower = label(g, 2.25, 2.25, 0.202, get(1 % titles.length));
   const face = mesh(
     g,
@@ -911,20 +920,20 @@ function sticky(g: T.Group, titles: string[]) {
   };
 }
 
-export function models(titles: string[]) {
+export function models(titles: string[], config: StudyConfig = defaultStudyConfig) {
   const groups = Array.from({ length: 6 }, () => new T.Group());
   const cover = new T.Group(),
     lid = new T.Group(),
     cup = new T.Group();
-  journal(groups[0], cover);
+  journal(groups[0], cover, config.journal);
   batchRigid(groups[0]);
   batchRigid(cover);
   const page = turningPage(groups[0]);
-  photo(groups[1]);
-  disk(groups[2], lid);
+  photo(groups[1], config.photo);
+  disk(groups[2], lid, config.archive);
   batchRigid(groups[2]);
   batchRigid(lid);
-  const notes = sticky(groups[3], titles.length ? titles : ['手记筹备中']);
+  const notes = sticky(groups[3], titles.length ? titles : [config.note.emptyText], config.note);
   coffee(groups[4], cup);
   plant(groups[5]);
   batchRigid(groups[5]);
