@@ -1,10 +1,10 @@
 {
   "name": "橙子苹果葡萄科技树",
   "englishName": "THE TECHNICAL JOURNAL",
-  "description": "整理 AI、Linux 与技术学习资料，记录知识与思考。",
+  "description": "探索SE与AI",
   "authorName": "橙子苹果葡萄",
-  "homeHeading": "最近的文章",
-  "postsHeading": "每一篇，都是一次思考",
-  "tagsHeading": "循着好奇，找到同类",
-  "searchHeading": "找一个答案，或新的问题"
+  "homeHeading": "最新探索",
+  "postsHeading": "探索AI与软件工程在不同行业的潜在价值",
+  "tagsHeading": "循着好奇，积极探索",
+  "searchHeading": "探索AISE的无限可能"
 }
