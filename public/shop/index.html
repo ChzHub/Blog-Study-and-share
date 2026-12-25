@@ -565,6 +565,11 @@
       letter-spacing: 0.02em;
     }
 
+    .product-thumb.has-image {
+      border: 1px solid #e4ecee;
+      background: #c5e6ea;
+    }
+
     .product-thumb img {
       width: 100%;
       height: 100%;
@@ -1959,7 +1964,7 @@
 
   <script>
     // =========================================================================
-    // 1. 商店基础配置 & 商品数据（参考图默认 image: "" 留空，后续填入 URL 即可自动显示）
+    // 1. 商店基础配置 & 商品数据（参考图选用蘸只JiAH酱《这狗》系列配图）
     // =========================================================================
     const SHOP_CONFIG = {
       shopName: "恋爱点单小店",
@@ -1982,36 +1987,36 @@
 
     const PRODUCTS = [
       // 撒娇
-      { id: "sj-1", cat: "sajiao", name: "好想你呀", rating: 5.0, sales: 12, price: 3, image: "" },
-      { id: "sj-2", cat: "sajiao", name: "想要陪陪", rating: 5.0, sales: 8, price: 5, image: "" },
-      { id: "sj-3", cat: "sajiao", name: "亲亲", rating: 5.0, sales: 19, price: 2, image: "" },
-      { id: "sj-4", cat: "sajiao", name: "一起看电影", rating: 5.0, sales: 6, price: 8, image: "" },
-      { id: "sj-5", cat: "sajiao", name: "申请出去玩", rating: 5.0, sales: 4, price: 10, image: "" },
-      { id: "sj-6", cat: "sajiao", name: "申请一起打游戏", rating: 5.0, sales: 9, price: 6, image: "" },
-      { id: "sj-7", cat: "sajiao", name: "宝宝我有点累，想自己休息一下哦", rating: 3.0, sales: 2, price: 52, image: "" },
+      { id: "sj-1", cat: "sajiao", name: "好想你呀", rating: 5.0, sales: 12, price: 3, image: "./images/sj-1.webp" },
+      { id: "sj-2", cat: "sajiao", name: "想要陪陪", rating: 5.0, sales: 8, price: 5, image: "./images/sj-2.webp" },
+      { id: "sj-3", cat: "sajiao", name: "亲亲", rating: 5.0, sales: 19, price: 2, image: "./images/sj-3.webp" },
+      { id: "sj-4", cat: "sajiao", name: "一起看电影", rating: 5.0, sales: 6, price: 8, image: "./images/sj-4.webp" },
+      { id: "sj-5", cat: "sajiao", name: "申请出去玩", rating: 5.0, sales: 4, price: 10, image: "./images/sj-5.webp" },
+      { id: "sj-6", cat: "sajiao", name: "申请一起打游戏", rating: 5.0, sales: 9, price: 6, image: "./images/sj-6.webp" },
+      { id: "sj-7", cat: "sajiao", name: "宝宝我有点累，想自己休息一下哦", rating: 3.0, sales: 2, price: 52, image: "./images/sj-7.webp" },
 
       // 想喝
-      { id: "dr-1", cat: "drink", name: "想喝奶茶/饮料", rating: 5.0, sales: 15, price: 6, image: "" },
-      { id: "dr-2", cat: "drink", name: "不知道喝什么宝宝选哦", rating: 5.0, sales: 7, price: 5, image: "" },
-      { id: "dr-3", cat: "drink", name: "冰美式 / 拿铁续命杯", rating: 4.0, sales: 5, price: 4, image: "" },
+      { id: "dr-1", cat: "drink", name: "想喝奶茶/饮料", rating: 5.0, sales: 15, price: 6, image: "./images/dr-1.webp" },
+      { id: "dr-2", cat: "drink", name: "不知道喝什么宝宝选哦", rating: 5.0, sales: 7, price: 5, image: "./images/dr-2.webp" },
+      { id: "dr-3", cat: "drink", name: "冰美式 / 拿铁续命杯", rating: 4.0, sales: 5, price: 4, image: "./images/dr-3.webp" },
 
       // 羞羞
-      { id: "sh-1", cat: "shy", name: "想和宝宝一起做饭", rating: 5.0, sales: 3, price: 10, image: "" },
-      { id: "sh-2", cat: "shy", name: "想被调戏", rating: 5.0, sales: 4, price: 7, image: "" },
-      { id: "sh-3", cat: "shy", name: "可以黏着我嘛", rating: 5.0, sales: 11, price: 4, image: "" },
-      { id: "sh-4", cat: "shy", name: "想要早点睡觉觉", rating: 3.0, sales: 2, price: 5, image: "" },
-      { id: "sh-5", cat: "shy", name: "申请见面", rating: 5.0, sales: 16, price: 0, image: "" },
+      { id: "sh-1", cat: "shy", name: "想和宝宝一起做饭", rating: 5.0, sales: 3, price: 10, image: "./images/sh-1.webp" },
+      { id: "sh-2", cat: "shy", name: "想被调戏", rating: 5.0, sales: 4, price: 7, image: "./images/sh-2.webp" },
+      { id: "sh-3", cat: "shy", name: "可以黏着我嘛", rating: 5.0, sales: 11, price: 4, image: "./images/sh-3.webp" },
+      { id: "sh-4", cat: "shy", name: "想要早点睡觉觉", rating: 3.0, sales: 2, price: 5, image: "./images/sh-4.webp" },
+      { id: "sh-5", cat: "shy", name: "申请见面", rating: 5.0, sales: 16, price: 0, image: "./images/sh-5.webp" },
 
       // 想吃
-      { id: "ea-1", cat: "eat", name: "顿顿有肉小火锅", rating: 5.0, sales: 9, price: 12, image: "" },
-      { id: "ea-2", cat: "eat", name: "烤肉 / 烧烤夜宵局", rating: 5.0, sales: 6, price: 12, image: "" },
-      { id: "ea-3", cat: "eat", name: "甜品小蛋糕一份", rating: 5.0, sales: 8, price: 6, image: "" },
-      { id: "ea-4", cat: "eat", name: "在家点外卖一起吃", rating: 4.0, sales: 10, price: 8, image: "" },
+      { id: "ea-1", cat: "eat", name: "顿顿有肉小火锅", rating: 5.0, sales: 9, price: 12, image: "./images/ea-1.webp" },
+      { id: "ea-2", cat: "eat", name: "烤肉 / 烧烤夜宵局", rating: 5.0, sales: 6, price: 12, image: "./images/ea-2.webp" },
+      { id: "ea-3", cat: "eat", name: "甜品小蛋糕一份", rating: 5.0, sales: 8, price: 6, image: "./images/ea-3.webp" },
+      { id: "ea-4", cat: "eat", name: "在家点外卖一起吃", rating: 4.0, sales: 10, price: 8, image: "./images/ea-4.webp" },
 
       // 生气！！！
-      { id: "an-1", cat: "angry", name: "立刻马上哄哄我", rating: 5.0, sales: 5, price: 0, image: "" },
-      { id: "an-2", cat: "angry", name: "认真道歉小作文（200字起）", rating: 5.0, sales: 3, price: 9, image: "" },
-      { id: "an-3", cat: "angry", name: "无条件原谅券（仅限一次）", rating: 4.0, sales: 1, price: 15, image: "" }
+      { id: "an-1", cat: "angry", name: "立刻马上哄哄我", rating: 5.0, sales: 5, price: 0, image: "./images/an-1.webp" },
+      { id: "an-2", cat: "angry", name: "认真道歉小作文（200字起）", rating: 5.0, sales: 3, price: 9, image: "./images/an-2.webp" },
+      { id: "an-3", cat: "angry", name: "无条件原谅券（仅限一次）", rating: 4.0, sales: 1, price: 15, image: "./images/an-3.webp" }
     ];
 
     // =========================================================================
@@ -2530,7 +2535,7 @@
       const canAdd = item.price <= available;
 
       const thumbHtml = item.image
-        ? `<img src="${item.image}" alt="${item.name}" loading="lazy" />`
+        ? `<img src="${item.image}" alt="${escapeHtml(item.name)}" width="78" height="78" loading="lazy" decoding="async" />`
         : `${BLANK_PHOTO_ICON}<span>图片留空</span>`;
 
       const priceHtml = item.price === 0
@@ -2559,7 +2564,7 @@
 
       return `
         <article class="product-card" data-product-id="${item.id}">
-          <div class="product-thumb" aria-label="商品参考图留空">${thumbHtml}</div>
+          <div class="product-thumb${item.image ? " has-image" : ""}"${item.image ? "" : ' aria-label="商品参考图留空"'}>${thumbHtml}</div>
           <div class="product-info">
             <div>
               <h3 class="product-title">${item.name}</h3>
