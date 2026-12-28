@@ -39,6 +39,12 @@
         "subtitle": "全时间线与人物图鉴",
         "url": "/ten-days/",
         "showInReader": true
+      },
+      {
+        "title": "十日终焉2",
+        "subtitle": "手机优化版图鉴",
+        "url": "/ten-days-2/",
+        "showInReader": true
       }
     ]
   },
