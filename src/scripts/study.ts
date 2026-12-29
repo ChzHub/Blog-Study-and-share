@@ -163,6 +163,13 @@ export function mount(desk: HTMLElement) {
   const get = (selector: string) =>
     desk.querySelector<HTMLButtonElement>(selector)!;
   const faces = Array.from(work.querySelectorAll<HTMLElement>('[data-face]'));
+  const readerTemplates = Array.from(
+    desk.querySelectorAll<HTMLElement>('[data-reader-template]'),
+  ).map((el) => {
+    el.remove();
+    return el;
+  });
+  desk.querySelector('.reader-templates')?.remove();
   const back = get('[data-back]'),
     resetButton = get('[data-reset]'),
     read = get('[data-read]'),
@@ -186,9 +193,13 @@ export function mount(desk: HTMLElement) {
     queuedClose = false;
   const idle = () => desk.dataset.state === 'idle';
   const opened = () => desk.dataset.state === 'open';
-  const book = bindBook(desk, draw, rig.page, animate);
+  let openFromBook = (_index: number) => {};
+  const book = bindBook(desk, draw, rig.page, animate, (index) =>
+    openFromBook(index),
+  );
   const titles = book.titles;
   const light = get('[data-light]');
+  const readerLight = get('[data-reader-light]');
   function draw() {
     // The turning leaf uses its own edge shadows and never casts into this map.
     if (desk.dataset.state !== 'turning') renderer.shadowMap.needsUpdate = true;
@@ -234,8 +245,11 @@ export function mount(desk: HTMLElement) {
   }
   function setLight(night: boolean) {
     desk.classList.toggle('night', night);
+    const labelText = night ? '☾ 夜间' : '☀ 日间';
     light.setAttribute('aria-pressed', String(night));
-    light.textContent = night ? '☾ 夜间' : '☀ 日间';
+    light.textContent = labelText;
+    readerLight.setAttribute('aria-pressed', String(night));
+    readerLight.textContent = labelText;
     sun.color.set(night ? 0xffce92 : 0xfff2df);
     sun.position.x = night ? 5 : -6;
     fill.intensity = night ? 1.04 : 1.62;
@@ -246,7 +260,8 @@ export function mount(desk: HTMLElement) {
     renderer.shadowMap.needsUpdate = true;
   }
   setLight(desk.classList.contains('night'));
-  light.onclick = () => {
+  readerLight.hidden = false;
+  function toggleLight() {
     const night = !desk.classList.contains('night');
     setLight(night);
     try {
@@ -257,7 +272,9 @@ export function mount(desk: HTMLElement) {
       pose(progress);
     }
     draw();
-  };
+  }
+  light.onclick = toggleLight;
+  readerLight.onclick = toggleLight;
   function render() {
     if (frame || !idle()) return;
     frame = requestAnimationFrame(drawDesk);
@@ -295,7 +312,7 @@ export function mount(desk: HTMLElement) {
     const travel = ease(Math.min(1, t * 1.58));
     const action = ease(clamp((t - 0.36) / 0.64, 0, 1));
     const [w, h, limit] = [
-      [single ? 3.18 : 6.32, 4.66, 164],
+      [single ? 3.18 : 6.32, 4.66, 178],
       [2.68, 3.25, 186],
       [2.67, 3.76, 162],
       [2.58, 2.59, 202],
@@ -395,7 +412,7 @@ export function mount(desk: HTMLElement) {
     resetButton.hidden = true;
     back.hidden = false;
     hint.textContent = [
-      '左右翻页　·　Esc 合上',
+      '点选文章展开阅读　·　左右翻页　·　Esc 合上',
       '相片背面',
       '选择主题翻开手记',
       '点击撕一张，或向上滑动',
@@ -488,18 +505,223 @@ export function mount(desk: HTMLElement) {
     if (touchY - e.clientY > 46) void peel();
   });
 
-  const list = get('.reader-list');
-  const fullText = get('.reader-article');
+  const list = desk.querySelector<HTMLElement>('.reader-list')!;
+  const fullText = desk.querySelector<HTMLElement>('.reader-article')!;
   const returnList = get('[data-list]');
+  const returnBook = get('[data-return-book]');
+  const canonicalLink = desk.querySelector<HTMLAnchorElement>(
+    '[data-reader-canonical]',
+  )!;
   let lastEntry: HTMLAnchorElement | undefined,
-    listOffset = 0;
-  function showList() {
-    fullText.replaceChildren();
-    fullText.hidden = returnList.hidden = true;
-    resume.hidden = list.hidden = false;
-    reader.scrollTop = listOffset;
-    lastEntry?.focus({ preventScroll: true });
+    listOffset = 0,
+    readerOrigin: 'mode' | 'book' = 'mode',
+    tocObserver: IntersectionObserver | undefined;
+
+  function cleanupTocObserver() {
+    tocObserver?.disconnect();
+    tocObserver = undefined;
   }
+
+  function backToBook() {
+    cleanupTocObserver();
+    fullText.replaceChildren();
+    fullText.hidden = true;
+    canonicalLink.hidden = true;
+    returnBook.hidden = true;
+    reader.hidden = true;
+    reader.classList.remove('is-from-book');
+    work.hidden = false;
+    resize();
+    book.measure();
+    const expandBtn = work.querySelector<HTMLButtonElement>(
+      '.folio article:not([hidden]) .folio-read-btn',
+    );
+    (expandBtn ?? back).focus({ preventScroll: true });
+  }
+
+  function showList() {
+    cleanupTocObserver();
+    fullText.replaceChildren();
+    fullText.hidden = returnList.hidden = canonicalLink.hidden = true;
+    list.hidden = false;
+    const hasOpenBook = active === 0 && opened();
+    returnBook.hidden = !hasOpenBook;
+    resume.hidden = desk.dataset.state === 'reader';
+    resume.textContent = hasOpenBook ? '返回书桌' : '← 返回书桌';
+    reader.scrollTop = listOffset;
+    (lastEntry ?? (hasOpenBook ? returnBook : resume)).focus({
+      preventScroll: true,
+    });
+  }
+
+  function enhanceArticleDom(container: HTMLElement, index: number) {
+    container
+      .querySelectorAll<HTMLPreElement>('.reader-prose pre')
+      .forEach((pre) => {
+        if (pre.querySelector('.reader-copy-code')) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'reader-copy-code';
+        btn.textContent = '复制';
+        btn.setAttribute('aria-label', '复制代码');
+        btn.onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(
+              pre.querySelector('code')?.textContent ?? pre.textContent ?? '',
+            );
+            btn.textContent = '已复制';
+          } catch {
+            btn.textContent = '复制失败';
+          }
+          setTimeout(() => {
+            btn.textContent = '复制';
+          }, 2000);
+        };
+        pre.append(btn);
+      });
+
+    const tocLinks = Array.from(
+      container.querySelectorAll<HTMLAnchorElement>('[data-toc-target]'),
+    );
+    if (tocLinks.length) {
+      const setActiveSlug = (slug: string) => {
+        tocLinks.forEach((a) => {
+          const match = a.dataset.tocTarget === slug;
+          a.classList.toggle('is-active', match);
+          if (match) a.setAttribute('aria-current', 'location');
+          else a.removeAttribute('aria-current');
+        });
+      };
+      tocLinks.forEach((link) => {
+        link.onclick = (e) => {
+          const slug = link.dataset.tocTarget!;
+          const target = container.querySelector<HTMLElement>(
+            `#${CSS.escape(slug)}`,
+          );
+          if (!target) return;
+          e.preventDefault();
+          const mobileDetails = link.closest('details');
+          if (mobileDetails) mobileDetails.open = false;
+          const navH =
+            reader.querySelector<HTMLElement>('.reader-toolbar')
+              ?.offsetHeight ?? 64;
+          const top =
+            target.getBoundingClientRect().top -
+            reader.getBoundingClientRect().top +
+            reader.scrollTop -
+            navH -
+            18;
+          setActiveSlug(slug);
+          reader.scrollTo({
+            top: Math.max(0, top),
+            behavior: motion.matches ? 'auto' : 'smooth',
+          });
+        };
+      });
+      const headings = Array.from(
+        new Set(tocLinks.map((l) => l.dataset.tocTarget!)),
+      )
+        .map((slug) =>
+          container.querySelector<HTMLElement>(`#${CSS.escape(slug)}`),
+        )
+        .filter((el): el is HTMLElement => !!el);
+      if (headings.length) {
+        setActiveSlug(headings[0].id);
+        tocObserver = new IntersectionObserver(
+          (entries) => {
+            const visible = entries
+              .filter((entry) => entry.isIntersecting)
+              .sort(
+                (a, b) =>
+                  a.boundingClientRect.top - b.boundingClientRect.top,
+              );
+            if (visible[0]?.target.id) setActiveSlug(visible[0].target.id);
+          },
+          {
+            root: reader,
+            rootMargin: '-76px 0px -68% 0px',
+            threshold: 0,
+          },
+        );
+        headings.forEach((h) => tocObserver!.observe(h));
+      }
+    }
+
+    const filtered = book.getFiltered();
+    const sequence =
+      readerOrigin === 'book' && filtered.includes(index)
+        ? filtered
+        : readerTemplates.map((_, idx) => idx);
+    const pos = sequence.indexOf(index);
+    const prevIdx = pos > 0 ? sequence[pos - 1] : undefined;
+    const nextIdx =
+      pos >= 0 && pos < sequence.length - 1 ? sequence[pos + 1] : undefined;
+    const prevBtn =
+      container.querySelector<HTMLButtonElement>('[data-reader-prev]');
+    const nextBtn =
+      container.querySelector<HTMLButtonElement>('[data-reader-next]');
+    if (prevBtn) {
+      prevBtn.hidden = prevIdx === undefined;
+      if (prevIdx !== undefined) {
+        prevBtn.querySelector('strong')!.textContent = titles[prevIdx];
+        prevBtn.onclick = () => showArticle(prevIdx, readerOrigin);
+      }
+    }
+    if (nextBtn) {
+      nextBtn.hidden = nextIdx === undefined;
+      if (nextIdx !== undefined) {
+        nextBtn.querySelector('strong')!.textContent = titles[nextIdx];
+        nextBtn.onclick = () => showArticle(nextIdx, readerOrigin);
+      }
+    }
+    const adjacentWrap =
+      container.querySelector<HTMLElement>('.reader-adjacent');
+    if (adjacentWrap)
+      adjacentWrap.hidden = prevIdx === undefined && nextIdx === undefined;
+
+    const footBack = container.querySelector<HTMLButtonElement>(
+      '[data-reader-back-foot]',
+    );
+    if (footBack) {
+      const fromBook = readerOrigin === 'book' && active === 0;
+      footBack.textContent = fromBook ? '← 返回 3D 书本' : '← 返回全部手记';
+      footBack.onclick = () => (fromBook ? backToBook() : showList());
+    }
+  }
+
+  function showArticle(index: number, origin: 'mode' | 'book') {
+    const tpl = readerTemplates[index];
+    if (!tpl) return;
+    cleanupTocObserver();
+    readerOrigin = origin;
+    if (origin === 'book') book.select(index);
+    const clone = tpl.cloneNode(true) as HTMLElement;
+    enhanceArticleDom(clone, index);
+    fullText.replaceChildren(clone);
+    const url = tpl.dataset.url || '';
+    canonicalLink.hidden = !url;
+    if (url) canonicalLink.href = url;
+    list.hidden = true;
+    fullText.hidden = false;
+    const fromBook = origin === 'book' && active === 0;
+    reader.classList.toggle('is-from-book', fromBook);
+    returnBook.hidden = !fromBook;
+    returnList.hidden = false;
+    returnList.textContent = fromBook ? '全部手记' : '← 全部手记';
+    resume.hidden = !fromBook;
+    resume.textContent = fromBook ? '返回书桌' : '← 返回书桌';
+    reader.hidden = false;
+    work.hidden = true;
+    reader.scrollTop = 0;
+    (fromBook ? returnBook : returnList).focus({ preventScroll: true });
+  }
+
+  openFromBook = (index: number) => {
+    listOffset = 0;
+    lastEntry = undefined;
+    showArticle(index, 'book');
+  };
+
   reader
     .querySelectorAll<HTMLAnchorElement>('[data-entry]')
     .forEach((entry, index) => {
@@ -509,39 +731,52 @@ export function mount(desk: HTMLElement) {
         e.preventDefault();
         listOffset = reader.scrollTop;
         lastEntry = entry;
-        const article = work
-          .querySelectorAll('article')
-          [index].cloneNode(true) as HTMLElement;
-        article.hidden = false;
-        article.removeAttribute('style');
-        const canonical = document.createElement('a');
-        canonical.href = entry.href;
-        canonical.textContent = '打开文章原页 ↗';
-        fullText.replaceChildren(article, canonical);
-        resume.hidden = list.hidden = true;
-        fullText.hidden = returnList.hidden = false;
-        reader.scrollTop = 0;
-        returnList.focus({ preventScroll: true });
+        showArticle(index, readerOrigin === 'book' && active === 0 ? 'book' : 'mode');
       };
     });
   returnList.onclick = showList;
+  returnBook.onclick = backToBook;
+
   function reading(enabled: boolean) {
+    cleanupTocObserver();
     reader.hidden = !enabled;
     work.hidden = enabled;
-    if (enabled) resume.focus({ preventScroll: true });
-    else {
+    if (enabled) {
+      readerOrigin = 'mode';
+      reader.classList.remove('is-from-book');
+      fullText.replaceChildren();
+      fullText.hidden = returnList.hidden = returnBook.hidden = canonicalLink.hidden = true;
+      list.hidden = false;
+      resume.hidden = desk.dataset.state === 'reader';
+      resume.textContent = '← 返回书桌';
+      resume.focus({ preventScroll: true });
+    } else {
+      reader.classList.remove('is-from-book');
       resize();
       (active < 0 ? read : back).focus({ preventScroll: true });
     }
   }
   read.onclick = () => reading(true);
   resume.hidden = false;
-  resume.onclick = () => reading(false);
+  resume.onclick = () => {
+    const shouldCloseBook = readerOrigin === 'book' && active >= 0 && opened();
+    reading(false);
+    if (shouldCloseBook) void close();
+  };
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      if (!fullText.hidden) showList();
-      else if (!reader.hidden) reading(false);
-      else if (!idle()) void close();
+      if (!reader.hidden) {
+        if (!fullText.hidden) {
+          if (readerOrigin === 'book' && active === 0) backToBook();
+          else showList();
+        } else if (readerOrigin === 'book' && active === 0) {
+          backToBook();
+        } else if (desk.dataset.state !== 'reader') {
+          reading(false);
+        }
+      } else if (!idle()) {
+        void close();
+      }
     }
     if (
       !work.hidden &&

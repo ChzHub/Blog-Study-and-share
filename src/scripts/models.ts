@@ -724,29 +724,32 @@ function turningPage(book: T.Group) {
     );
     const panel = source.querySelector('.paper-text')?.getBoundingClientRect();
     for (const rule of source.querySelectorAll(
-      '.folio-top,.folio-nav,.chapters button:not([hidden]),.categories',
+      '.folio-top,.folio-nav,.folio-outline,.chapters button:not([hidden]),.categories',
     )) {
       const r = rule.getBoundingClientRect();
-      if (r.bottom > bounds.bottom || r.top < bounds.top) continue;
+      if (!r.width || r.bottom > bounds.bottom || r.top < bounds.top) continue;
       c.fillStyle = '#87653a44';
       c.fillRect(
         r.x - bounds.x,
-        (rule.matches('.folio-nav') ? r.top : r.bottom) - bounds.y,
+        (rule.matches('.folio-nav,.folio-outline') ? r.top : r.bottom) - bounds.y,
         r.width,
         1,
       );
     }
-    const pill = source.querySelector('[aria-pressed=true]');
-    if (pill) {
+    for (const pill of source.querySelectorAll(
+      '[aria-pressed=true],.folio-read-btn',
+    )) {
+      if ((pill as HTMLElement).hidden) continue;
       const r = pill.getBoundingClientRect();
-      c.fillStyle = '#30483b';
+      if (!r.width || r.bottom > bounds.bottom || r.top < bounds.top) continue;
+      c.fillStyle = pill.matches('.folio-read-btn') ? '#284339' : '#30483b';
       c.beginPath();
       c.roundRect(
         r.x - bounds.x,
         r.y - bounds.y,
         r.width,
         r.height,
-        r.height / 2,
+        Math.min(r.height / 2, 20),
       );
       c.fill();
     }

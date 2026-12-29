@@ -16,7 +16,20 @@ const featuredArchive = studyConfig.archive.featured;
 const readerFeatured = featuredArchive.filter((item) => item.showInReader);
 const isExternal = (url: string) => /^https?:\/\//i.test(url);
 const tags = getTags(posts);
-const pages = await Promise.all(posts.map(post => render(post)));
+const rendered = await Promise.all(
+  posts.map(async (post) => {
+    const { Content, headings } = await render(post);
+    const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+    return {
+      Content,
+      toc,
+      h2Preview: headings.filter((h) => h.depth === 2).slice(0, 3),
+      url: postUrl(post),
+      dateLabel: formatDate(post.data.pubDate),
+      minutes: readingTime(post.body),
+    };
+  }),
+);
 const serializedConfig = JSON.stringify(studyConfig).replace(/</g, '\\u003c');
 ---
 <div class="study" data-pagefind-ignore>
@@ -68,20 +81,45 @@ const serializedConfig = JSON.stringify(studyConfig).replace(/</g, '\\u003c');
         <button data-category="">全部</button>
         {tags.map(({name}) => <button data-category={name}>{name}</button>)}
       </div>
-      <div class="chapters">{posts.map(({data},i) => <button data-chapter={i} data-tags={JSON.stringify(data.tags)}><i>{String(i+1).padStart(2,'0')}</i>{data.title}</button>)}</div>
-      <button data-close>合上书本</button>
+      <div class="chapters">
+        {posts.map(({data},i) => (
+          <button type="button" data-chapter={i} data-tags={JSON.stringify(data.tags)}>
+            <i>{String(i+1).padStart(2,'0')}</i>
+            <span class="chapter-name">{data.title}</span>
+            <em class="chapter-cue" aria-hidden="true">阅读 →</em>
+          </button>
+        ))}
+      </div>
+      <button type="button" data-close>合上书本</button>
     </div>
     <div class="inscription folio" data-face="0" hidden>
-      <div class="folio-top"><button data-toc>☰ 目录</button><small data-number aria-live="polite"></small><a data-original hidden>原文 ↗</a></div>
+      <div class="folio-top"><button type="button" data-toc>☰ 目录</button><small data-number aria-live="polite"></small><a data-original hidden>原文 ↗</a></div>
       <div class="paper-text">
-        {pages.map(({Content},i) => <article data-url={postUrl(posts[i])} hidden>
-          <small>{formatDate(posts[i].data.pubDate)}　·　{posts[i].data.tags.join(' / ')}</small>
-          <h2>{posts[i].data.title}</h2>
-          <Content />
-        </article>)}
-        {!posts.length && <p>{studyConfig.journal.emptyText}</p>}
+        {posts.map((post, i) => {
+          const item = rendered[i];
+          return (
+            <article class="folio-card" data-url={item.url} hidden>
+              <small class="folio-meta">{item.dateLabel}　·　约 {item.minutes} 分钟阅读</small>
+              <h2><button type="button" class="folio-title-btn" data-expand={i}>{post.data.title}</button></h2>
+              {post.data.tags.length > 0 && <p class="folio-tags">{post.data.tags.join('  /  ')}</p>}
+              <p class="folio-excerpt">{post.data.description}</p>
+              {item.h2Preview.length > 0 && (
+                <div class="folio-outline">
+                  <small>章节导览{item.toc.length > item.h2Preview.length ? ` · 共 ${item.toc.length} 节` : ''}</small>
+                  <ul>
+                    {item.h2Preview.map((h) => <li>{h.text}</li>)}
+                  </ul>
+                </div>
+              )}
+              <div class="folio-actions">
+                <button type="button" class="folio-read-btn" data-expand={i}>展开全文阅读 →</button>
+              </div>
+            </article>
+          );
+        })}
+        {!posts.length && <p class="folio-empty">{studyConfig.journal.emptyText}</p>}
       </div>
-      <div class="folio-nav"><button data-prev>← 上一页</button><button data-next>下一页 →</button></div>
+      <div class="folio-nav"><button type="button" data-prev>← 上一篇</button><button type="button" data-next>下一篇 →</button></div>
     </div>
     <div class="inscription postcard" data-face="1" hidden>
       <img src="/author.jpg" alt={studyConfig.photo.imageAlt} width="80" height="80" loading="lazy" decoding="async" />
@@ -116,8 +154,88 @@ const serializedConfig = JSON.stringify(studyConfig).replace(/</g, '\\u003c');
     </div>
   </section>
   <section class="study-reader" aria-label="阅读模式">
-    <nav><button data-desk hidden>← 返回书桌</button><button data-list hidden>← 全部手记</button></nav>
+    <nav class="reader-toolbar" aria-label="阅读导航">
+      <div class="reader-toolbar-left">
+        <button type="button" data-return-book hidden>← 返回书本</button>
+        <button type="button" data-list hidden>← 全部手记</button>
+        <button type="button" data-desk hidden>← 返回书桌</button>
+      </div>
+      <div class="reader-toolbar-right">
+        <a data-reader-canonical class="reader-canonical-link" hidden>独立页面 ↗</a>
+        <button type="button" data-reader-light aria-label="夜间灯光" aria-pressed="false" hidden>☀ 日间</button>
+      </div>
+    </nav>
     <div class="reader-article" hidden></div>
+    <div class="reader-templates" hidden aria-hidden="true">
+      {rendered.map((item, i) => (
+        <div class="reader-entry-template" data-reader-template={i} data-url={item.url}>
+          <div class:list={['reader-shell', { 'has-toc': item.toc.length > 0 }]}>
+            {item.toc.length > 0 && (
+              <aside class="reader-toc" aria-label="文章目录">
+                <div class="reader-toc-sticky">
+                  <small class="reader-toc-eyebrow">CONTENTS</small>
+                  <strong>文章目录</strong>
+                  <nav>
+                    {item.toc.map((h) => (
+                      <a href={`#${h.slug}`} data-toc-target={h.slug} class:list={{ 'is-sub': h.depth === 3 }}>
+                        {h.text}
+                      </a>
+                    ))}
+                  </nav>
+                </div>
+              </aside>
+            )}
+            <article class="reader-paper" data-url={item.url}>
+              <header class="reader-post-head">
+                <div class="reader-post-meta">
+                  <time datetime={posts[i].data.pubDate.toISOString()}>{item.dateLabel}</time>
+                  <span aria-hidden="true">·</span>
+                  <span>约 {item.minutes} 分钟阅读</span>
+                </div>
+                <h1>{posts[i].data.title}</h1>
+                <p class="reader-post-desc">{posts[i].data.description}</p>
+                {posts[i].data.tags.length > 0 && (
+                  <div class="reader-post-tags">
+                    {posts[i].data.tags.map((tag) => <span>{tag}</span>)}
+                  </div>
+                )}
+              </header>
+              {item.toc.length > 0 && (
+                <details class="reader-toc-mobile">
+                  <summary>文章目录 <span>共 {item.toc.length} 节</span></summary>
+                  <nav>
+                    {item.toc.map((h) => (
+                      <a href={`#${h.slug}`} data-toc-target={h.slug} class:list={{ 'is-sub': h.depth === 3 }}>
+                        {h.text}
+                      </a>
+                    ))}
+                  </nav>
+                </details>
+              )}
+              <div class="reader-prose">
+                <item.Content />
+              </div>
+              <footer class="reader-post-foot">
+                <div class="reader-adjacent">
+                  <button type="button" class="reader-adj-card" data-reader-prev hidden>
+                    <span>← 上一篇</span>
+                    <strong></strong>
+                  </button>
+                  <button type="button" class="reader-adj-card is-next" data-reader-next hidden>
+                    <span>下一篇 →</span>
+                    <strong></strong>
+                  </button>
+                </div>
+                <div class="reader-foot-bar">
+                  <button type="button" data-reader-back-foot>← 返回</button>
+                  <a href={item.url}>打开独立文章页 ↗</a>
+                </div>
+              </footer>
+            </article>
+          </div>
+        </div>
+      ))}
+    </div>
     <div class="reader-list">
       <small>{studyConfig.desk.readerEyebrow}</small>
       <h1>{studyConfig.desk.readerTitle}</h1>
@@ -130,6 +248,7 @@ const serializedConfig = JSON.stringify(studyConfig).replace(/</g, '\\u003c');
         <small>{formatDate(post.data.pubDate)}　/　{post.data.tags.join(' · ')}　/　{readingTime(post.body)} 分钟</small>
         <h2>{post.data.title} <span>↗</span></h2><p>{post.data.description}</p>
       </a>)}
+      {!posts.length && <p class="reader-empty">{studyConfig.journal.emptyText}</p>}
     </div>
   </section>
 </div>
