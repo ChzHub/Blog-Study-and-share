@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "meta": {
+    "title": "我们的小日历",
+    "personA": "我",
+    "personB": "TA",
+    "weekStart": 1,
+    "updatedAt": 0
+  },
+  "days": {}
+}

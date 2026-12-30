@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#ebe5da">
+  <title>我们的小日历</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body data-pagefind-ignore="all">
+  <!-- 进入前密码锁界面（密码：520） -->
+  <section class="auth-gate" id="auth-gate" aria-label="密码验证">
+    <div class="auth-card" id="auth-card">
+      <div class="brand-stamp auth-stamp" aria-hidden="true">历</div>
+      <h1 class="auth-title">我们的小日历</h1>
+      <p class="auth-subtitle">请输入密码进入</p>
+
+      <form class="auth-form" id="auth-form">
+        <input
+          type="password"
+          id="auth-passcode-input"
+          inputmode="numeric"
+          maxlength="20"
+          autocomplete="current-password"
+          aria-label="访问密码"
+          placeholder="输入密码"
+          autofocus
+        >
+        <button type="submit" class="ink-submit-btn auth-submit-btn" id="auth-submit-btn">进入</button>
+      </form>
+
+      <p class="auth-error-msg" id="auth-error-msg" role="alert" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- 解锁后展示的主日历界面（未输对密码前完全隐藏） -->
+  <div class="app-shell" id="app-shell" hidden>
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-stamp" aria-hidden="true">历</div>
+        <h1 id="calendar-title-display">我们的小日历</h1>
+      </div>
+
+      <div class="view-tabs" id="main-view-tabs" data-active-index="0" role="tablist" aria-label="视图切换">
+        <span class="view-tab-glider" aria-hidden="true"></span>
+        <button type="button" role="tab" aria-selected="true" class="view-tab is-active" data-main-view="calendar" id="tab-view-calendar">
+          台历
+        </button>
+        <button type="button" role="tab" aria-selected="false" class="view-tab" data-main-view="overview" id="tab-view-overview">
+          日程
+        </button>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="icon-action-btn primary-write-btn" id="top-open-editor-btn" title="记一笔或画图案" aria-label="记一笔或画图案">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <span class="btn-label-desktop">记一笔</span>
+        </button>
+
+        <button type="button" class="icon-action-btn" id="sync-now-btn" hidden title="立即同步" aria-label="立即同步">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+        </button>
+
+        <button type="button" class="icon-action-btn sync-entry-btn" id="open-github-btn" title="同步状态与设置" aria-label="同步状态与设置">
+          <span class="sync-status-dot" id="sync-status-dot" aria-hidden="true"></span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+        </button>
+
+        <button type="button" class="icon-action-btn" id="open-profile-btn" title="日历与昵称设置" aria-label="日历与昵称设置">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        </button>
+
+        <button type="button" class="icon-action-btn" id="lock-calendar-btn" title="重新上锁" aria-label="重新锁定日历">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <!-- 一级视图 A：纯净纸质台历页（格子里只有日期和图案，无任何文字） -->
+      <section class="calendar-showcase view-pane" id="view-calendar" aria-labelledby="tab-view-calendar">
+        <div class="calendar-sheet">
+          <div class="spiral-binding" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+
+          <div class="sheet-header">
+            <div class="month-title-block">
+              <span class="month-en-eyebrow" id="month-en-label">DECEMBER 2026</span>
+              <h2 class="month-cn-title" id="month-cn-label">2026 年 12 月</h2>
+            </div>
+
+            <div class="month-header-right">
+              <button type="button" class="paper-btn filter-toggle-btn" id="cal-filter-toggle-btn" aria-expanded="false" aria-controls="cal-filter-drawer" title="按图案筛选高亮">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                <span class="filter-active-dot" id="cal-filter-dot" hidden></span>
+              </button>
+
+              <div class="month-nav" role="group" aria-label="月份切换">
+                <button type="button" class="paper-btn icon-only" id="prev-month-btn" aria-label="上个月">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+                <button type="button" class="paper-btn" id="goto-today-btn">今天</button>
+                <button type="button" class="paper-btn icon-only" id="next-month-btn" aria-label="下个月">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="collapsible-drawer" id="cal-filter-drawer" data-open="false">
+            <div class="collapsible-inner">
+              <div class="pattern-filter-strip" id="cal-pattern-filter-bar" role="group" aria-label="按图案筛选日历格子"></div>
+            </div>
+          </div>
+
+          <div class="calendar-table-wrap" id="calendar-swipe-area">
+            <div class="weekday-row" id="weekday-row" role="row"></div>
+            <div class="days-grid" id="days-grid" role="grid" aria-label="月历日期网格"></div>
+          </div>
+
+          <footer class="sheet-footer">
+            <div class="legend-group">
+              <span class="legend-item"><i class="ink-dot ink-dot--a"></i><span data-role-name="a">我</span></span>
+              <span class="legend-item"><i class="ink-dot ink-dot--b"></i><span data-role-name="b">TA</span></span>
+              <span class="legend-item"><i class="ink-dot ink-dot--both"></i><span data-role-name="both">一起</span></span>
+            </div>
+            <span class="subtle-guide">点任意格子画图案、换底色或记日程</span>
+          </footer>
+        </div>
+      </section>
+
+      <!-- 一级视图 B：内容优先的极简日程列表 -->
+      <section class="schedule-stream-board view-pane" id="view-overview" aria-labelledby="tab-view-overview" hidden>
+        <div class="stream-top-row">
+          <div class="stream-meta-left">
+            <span class="stream-count-label" id="stream-count-label">记下的日程</span>
+            <button type="button" class="clear-filter-chip" id="clear-all-filters-btn" hidden>清除筛选 ✕</button>
+          </div>
+
+          <button type="button" class="paper-btn filter-toggle-btn" id="stream-filter-toggle-btn" aria-expanded="false" aria-controls="stream-filter-drawer">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="6" y2="6"/><line x1="7" x2="17" y1="12" y2="12"/><line x1="10" x2="14" y1="18" y2="18"/></svg>
+            <span>筛选与视图</span>
+            <span class="filter-active-dot" id="stream-filter-dot" hidden></span>
+          </button>
+        </div>
+
+        <div class="collapsible-drawer" id="stream-filter-drawer" data-open="false">
+          <div class="collapsible-inner">
+            <div class="tucked-filter-card">
+              <div class="filter-row-group">
+                <span class="filter-mini-label">图案</span>
+                <div class="pattern-filter-strip" id="stream-pattern-filter-bar" role="group" aria-label="按图案筛选日程"></div>
+              </div>
+
+              <div class="filter-row-split">
+                <div class="filter-row-group">
+                  <span class="filter-mini-label">记录人</span>
+                  <div class="owner-filter-pills" role="group" aria-label="按人物筛选">
+                    <button type="button" class="filter-pill is-active" data-filter-owner="all">全部</button>
+                    <button type="button" class="filter-pill" data-filter-owner="a" data-role-name="a">我</button>
+                    <button type="button" class="filter-pill" data-filter-owner="b" data-role-name="b">TA</button>
+                    <button type="button" class="filter-pill" data-filter-owner="both" data-role-name="both">一起</button>
+                  </div>
+                </div>
+
+                <div class="filter-row-group">
+                  <span class="filter-mini-label">展示</span>
+                  <div class="owner-filter-pills" role="group" aria-label="切换日程展示模式">
+                    <button type="button" class="filter-pill is-active" data-layout-mode="list">单纯列表</button>
+                    <button type="button" class="filter-pill" data-layout-mode="split">待做 / 已做过</button>
+                  </div>
+                </div>
+              </div>
+
+              <input type="search" id="overview-search-input" class="compact-search" aria-label="搜索日程" placeholder="搜索记下的文字…">
+            </div>
+          </div>
+        </div>
+
+        <div class="pure-schedule-list" id="pure-schedule-list"></div>
+
+        <div class="overview-columns" id="split-schedule-columns" hidden>
+          <section class="overview-card">
+            <header class="overview-card-header">
+              <h2>后面要做什么</h2>
+              <span class="count-pill" id="upcoming-count-pill">0</span>
+            </header>
+            <div class="overview-list" id="overview-upcoming-list"></div>
+          </section>
+
+          <section class="overview-card">
+            <header class="overview-card-header">
+              <h2>做过了哪些事</h2>
+              <span class="count-pill" id="past-count-pill">0</span>
+            </header>
+            <div class="overview-list" id="overview-past-list"></div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 右下角无冲突灵动小弹窗 -->
+  <aside class="corner-capsule-toast" id="corner-toast" role="status" aria-live="polite" aria-atomic="true" data-visible="false">
+    <span class="corner-toast-badge" id="corner-toast-icon" aria-hidden="true">✓</span>
+    <span class="corner-toast-text" id="corner-toast-text">这一天的事情都做完啦</span>
+  </aside>
+
+  <!-- 二级界面：日期 + 画笔（执笔 + 换色 + 8 款纯图案无文字）+ 格子底色 + 日程备注 -->
+  <dialog id="day-editor-dialog" class="secondary-sheet-dialog" closedby="any" aria-labelledby="editor-date-heading">
+    <div class="secondary-sheet-inner">
+      <div class="sheet-drag-handle" aria-hidden="true"></div>
+
+      <header class="secondary-header">
+        <div class="secondary-date-nav">
+          <button type="button" class="paper-btn icon-only" id="editor-prev-day" aria-label="前一天">‹</button>
+          <label class="date-picker-trigger" title="点击切换日期">
+            <span class="selected-day-rel" id="editor-day-rel">今天</span>
+            <h1 id="editor-date-heading">12 月 31 日 · 周四</h1>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            <input type="date" id="editor-date-input" class="native-date-overlay" aria-label="选择日期">
+          </label>
+          <button type="button" class="paper-btn icon-only" id="editor-next-day" aria-label="后一天">›</button>
+        </div>
+
+        <button type="button" class="done-return-btn" data-smooth-close="day-editor-dialog">完成</button>
+      </header>
+
+      <section class="unified-brush-card" id="editor-brush-card" aria-label="画笔、颜色与图案">
+        <div class="brush-top-controls">
+          <div class="writer-pills" role="group" aria-label="选择当前执笔">
+            <button type="button" class="writer-pill is-active" data-writer="a">
+              <span class="ink-dot ink-dot--a" aria-hidden="true"></span>
+              <span data-role-name="a">我</span>
+            </button>
+            <button type="button" class="writer-pill" data-writer="b">
+              <span class="ink-dot ink-dot--b" aria-hidden="true"></span>
+              <span data-role-name="b">TA</span>
+            </button>
+            <button type="button" class="writer-pill" data-writer="both">
+              <span class="ink-dot ink-dot--both" aria-hidden="true"></span>
+              <span data-role-name="both">一起</span>
+            </button>
+          </div>
+
+          <div class="brush-ink-palette" id="brush-ink-palette" role="group" aria-label="更换画笔颜色"></div>
+
+          <button type="button" class="eraser-icon-btn" id="editor-clear-stamps" hidden title="擦除当天所有图案" aria-label="擦除当天所有图案">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+          </button>
+        </div>
+
+        <div class="icon-only-stamp-bar" id="editor-stamp-bar" role="group" aria-label="点选图案"></div>
+
+        <div class="cell-tint-row">
+          <span class="tint-label">格子色</span>
+          <div class="cell-tint-swatches" id="editor-cell-tints" role="group" aria-label="更换当天日历格子颜色"></div>
+        </div>
+      </section>
+
+      <section class="secondary-schedule-section" aria-label="当日日程与描述">
+        <ul class="editor-notes-list" id="editor-notes-list"></ul>
+
+        <form class="schedule-edit-form" id="schedule-edit-form">
+          <input type="hidden" id="editing-note-id" value="">
+          <input
+            type="text"
+            id="note-title-input"
+            maxlength="60"
+            autocomplete="off"
+            aria-label="日程内容"
+            placeholder="写日程，或选好图案直接点「记住这天」…"
+          >
+          <textarea
+            id="note-desc-input"
+            rows="2"
+            maxlength="200"
+            aria-label="补充备注或描述"
+            placeholder="补充一点描述或备注（选填）…"
+          ></textarea>
+          <div class="schedule-form-actions">
+            <button type="button" class="paper-btn" id="cancel-edit-note-btn" hidden>取消</button>
+            <button type="submit" class="ink-submit-btn" id="save-note-btn">记住这天</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </dialog>
+
+  <!-- 设置弹窗 -->
+  <dialog id="profile-dialog" class="paper-dialog" closedby="any" aria-labelledby="profile-dialog-title">
+    <div class="dialog-inner">
+      <header class="dialog-header">
+        <div>
+          <span class="dialog-eyebrow">SETTINGS</span>
+          <h1 id="profile-dialog-title">日历与双人昵称</h1>
+        </div>
+        <button type="button" class="dialog-close-btn" data-smooth-close="profile-dialog" aria-label="关闭窗口">✕</button>
+      </header>
+
+      <form id="profile-form" class="dialog-form">
+        <div class="field-group">
+          <label for="input-calendar-title">日历标题</label>
+          <input type="text" id="input-calendar-title" maxlength="24" required placeholder="我们的小日历">
+        </div>
+
+        <div class="field-row-2">
+          <div class="field-group">
+            <label for="input-name-a">
+              <span class="ink-dot ink-dot--a"></span> 红墨昵称
+            </label>
+            <input type="text" id="input-name-a" maxlength="10" required placeholder="我">
+          </div>
+          <div class="field-group">
+            <label for="input-name-b">
+              <span class="ink-dot ink-dot--b"></span> 青绿墨昵称
+            </label>
+            <input type="text" id="input-name-b" maxlength="10" required placeholder="TA">
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="input-week-start">每周起始日</label>
+          <select id="input-week-start">
+            <option value="1">周一起始</option>
+            <option value="0">周日起始</option>
+          </select>
+        </div>
+
+        <div class="data-backup-box">
+          <div class="backup-title">数据备份与清理</div>
+          <div class="backup-actions">
+            <button type="button" class="paper-btn" id="export-json-btn">导出备份</button>
+            <label class="paper-btn file-label-btn">
+              导入备份
+              <input type="file" id="import-json-input" accept="application/json,.json" hidden>
+            </label>
+            <button type="button" class="paper-btn danger-text" id="reset-all-data-btn">清空全部记录</button>
+          </div>
+        </div>
+
+        <footer class="dialog-footer">
+          <button type="button" class="paper-btn" data-smooth-close="profile-dialog">取消</button>
+          <button type="submit" class="ink-submit-btn">保存</button>
+        </footer>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- 云端同步状态 / 自定义 GitHub 弹窗 -->
+  <dialog id="github-dialog" class="paper-dialog paper-dialog--wide" closedby="any" aria-labelledby="github-dialog-title">
+    <div class="dialog-inner">
+      <header class="dialog-header">
+        <div>
+          <span class="dialog-eyebrow">CLOUD SYNC</span>
+          <h1 id="github-dialog-title">双人云端同步</h1>
+        </div>
+        <button type="button" class="dialog-close-btn" data-smooth-close="github-dialog" aria-label="关闭窗口">✕</button>
+      </header>
+
+      <form id="github-form" class="dialog-form">
+        <p class="dialog-intro" id="cloud-sync-banner">
+          部署到网站后，输入密码 520 即可自动通过网站云端接口同步双人日历记录；也可在下方自定义其他 GitHub 仓库或 Gist。
+        </p>
+
+        <div class="field-group">
+          <label for="gh-mode">同步模式</label>
+          <select id="gh-mode">
+            <option value="auto">网站自动云同步（推荐 · 免填令牌）</option>
+            <option value="repo">自定义 GitHub 仓库文件</option>
+            <option value="gist">自定义 GitHub Gist</option>
+            <option value="local">仅当前浏览器本地保存</option>
+          </select>
+        </div>
+
+        <div id="gh-repo-fields" class="conditional-fields" hidden>
+          <div class="field-row-2">
+            <div class="field-group">
+              <label for="gh-owner">GitHub 用户名 (Owner)</label>
+              <input type="text" id="gh-owner" placeholder="ChzHub" autocomplete="off">
+            </div>
+            <div class="field-group">
+              <label for="gh-repo">仓库名 (Repo)</label>
+              <input type="text" id="gh-repo" placeholder="our-calendar" autocomplete="off">
+            </div>
+          </div>
+          <div class="field-row-2">
+            <div class="field-group">
+              <label for="gh-branch">分支</label>
+              <input type="text" id="gh-branch" value="main" autocomplete="off">
+            </div>
+            <div class="field-group">
+              <label for="gh-path">文件路径</label>
+              <input type="text" id="gh-path" value="data/calendar.json" autocomplete="off">
+            </div>
+          </div>
+        </div>
+
+        <div id="gh-gist-fields" class="conditional-fields" hidden>
+          <div class="field-row-2">
+            <div class="field-group">
+              <label for="gh-gist-id">Gist ID（留空则自动新建）</label>
+              <input type="text" id="gh-gist-id" autocomplete="off">
+            </div>
+            <div class="field-group">
+              <label for="gh-gist-filename">文件名</label>
+              <input type="text" id="gh-gist-filename" value="calendar.json" autocomplete="off">
+            </div>
+          </div>
+        </div>
+
+        <div id="gh-token-fields" class="conditional-fields" hidden>
+          <div class="field-group">
+            <label for="gh-token">GitHub 访问令牌 (Fine-grained Token)</label>
+            <input type="password" id="gh-token" placeholder="github_pat_..." autocomplete="off">
+          </div>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="gh-autosync" checked>
+            <span>修改后自动同步</span>
+          </label>
+        </div>
+
+        <div class="gh-test-feedback" id="gh-test-feedback" role="status" aria-live="polite"></div>
+
+        <footer class="dialog-footer">
+          <button type="button" class="paper-btn" id="gh-test-btn" hidden>测试连接</button>
+          <button type="button" class="paper-btn" data-smooth-close="github-dialog">关闭</button>
+          <button type="submit" class="ink-submit-btn">保存</button>
+        </footer>
+      </form>
+    </div>
+  </dialog>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
