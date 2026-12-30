@@ -253,8 +253,11 @@ svg {
    ========================================================================== */
 .app-shell {
   inline-size: min(1000px, calc(100% - 32px));
+  min-block-size: 100dvh;
+  display: flex;
+  flex-direction: column;
   margin-inline: auto;
-  padding-block: 16px 56px;
+  padding-block: 16px 28px;
   animation: viewFadeSlide 0.38s var(--ios-spring) both;
 }
 
@@ -884,6 +887,48 @@ svg {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+}
+
+.app-memory-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-block-start: auto;
+  padding-block-start: 22px;
+  padding-inline: 12px;
+  color: var(--muted);
+  font-family: var(--serif);
+  font-size: 13.5px;
+  line-height: 1.6;
+  letter-spacing: 0.35px;
+  text-align: center;
+}
+
+.app-memory-footer::before,
+.app-memory-footer::after {
+  content: "";
+  inline-size: clamp(18px, 4.5vw, 34px);
+  block-size: 1px;
+  background: var(--line-strong);
+  opacity: 0.72;
+  flex-shrink: 0;
+}
+
+.app-memory-text {
+  text-wrap: balance;
+}
+
+.app-memory-num {
+  color: var(--weekend-tint);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.app-memory-sep {
+  margin-inline: 3px;
+  color: var(--muted);
+  opacity: 0.78;
 }
 
 /* ==========================================================================
@@ -2029,7 +2074,7 @@ dialog.is-closing::backdrop {
 @media (max-width: 720px) {
   .app-shell {
     inline-size: calc(100% - 20px);
-    padding-block: 10px 44px;
+    padding-block: 10px calc(22px + env(safe-area-inset-bottom, 0px));
   }
 
   .topbar {
@@ -2174,6 +2219,24 @@ dialog.is-closing::backdrop {
   .corner-capsule-toast {
     inset-inline-end: 14px;
     inset-block-end: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .app-memory-footer {
+    padding-block-start: 16px;
+    gap: 8px;
+    font-size: 12.5px;
+  }
+
+  .app-memory-footer::before,
+  .app-memory-footer::after {
+    inline-size: 14px;
+  }
+}
+
+@media (max-width: 390px) {
+  .app-memory-footer::before,
+  .app-memory-footer::after {
+    display: none;
   }
 }
 

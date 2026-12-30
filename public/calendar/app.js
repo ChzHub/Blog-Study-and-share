@@ -111,6 +111,11 @@ function addDaysToKey(dateKey, offsetDays) {
 }
 
 function diffDays(fromKey, toKey) {
+  if (typeof Temporal !== 'undefined' && Temporal.PlainDate) {
+    return Temporal.PlainDate.from(toKey).since(Temporal.PlainDate.from(fromKey), {
+      largestUnit: 'day',
+    }).days;
+  }
   const a = parseDateKey(fromKey);
   const b = parseDateKey(toKey);
   return Math.round((Date.UTC(b.year, b.month - 1, b.day) - Date.UTC(a.year, a.month - 1, a.day)) / 86400000);
@@ -178,6 +183,9 @@ function normalizeData(raw) {
     personA: String(metaRaw.personA || '我').slice(0, 10),
     personB: String(metaRaw.personB || 'TA').slice(0, 10),
     weekStart: Number(metaRaw.weekStart) === 0 ? 0 : 1,
+     ...(typeof metaRaw.togetherDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(metaRaw.togetherDate)
+      ? { togetherDate: metaRaw.togetherDate }
+      : {}),
     updatedAt: Number(metaRaw.updatedAt) || 0,
   };
 
@@ -1119,6 +1127,62 @@ function renderAll() {
   renderMonthCalendar();
   renderScheduleStream();
   renderSecondaryEditor();
+  renderMemoryFooter();
+}
+
+function findTogetherDateKey() {
+  const configured = state.data.meta?.togetherDate;
+  if (typeof configured === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(configured)) {
+    return configured;
+  }
+
+  for (const key of Object.keys(state.data.days).sort()) {
+    const notes = getVisibleNotes(key);
+    if (notes.some((n) => n.text.includes('在一起') || (n.desc && n.desc.includes('在一起')))) {
+      return key;
+    }
+  }
+  return '';
+}
+
+function countTotalActiveStamps() {
+  let total = 0;
+  for (const key of Object.keys(state.data.days)) {
+    total += getActiveStamps(key).length;
+  }
+  return total;
+}
+
+const countFormatter = new Intl.NumberFormat('zh-CN');
+
+function renderMemoryFooter() {
+  const footerEl = document.getElementById('app-memory-footer');
+  const textEl = document.getElementById('app-memory-text');
+  if (!footerEl || !textEl) return;
+
+  const togetherKey = findTogetherDateKey();
+  const totalStamps = countTotalActiveStamps();
+
+  if (!togetherKey && totalStamps === 0) {
+    footerEl.hidden = true;
+    textEl.textContent = '';
+    return;
+  }
+
+  const stampClause = `共留下了 <strong class="app-memory-num">${countFormatter.format(totalStamps)}</strong> 个印章`;
+
+  if (togetherKey) {
+    const elapsed = diffDays(togetherKey, getTodayKey());
+    const dayClause =
+      elapsed >= 0
+        ? `距离我们在一起已经 <strong class="app-memory-num">${countFormatter.format(elapsed)}</strong> 天`
+        : `距离我们在一起还有 <strong class="app-memory-num">${countFormatter.format(Math.abs(elapsed))}</strong> 天`;
+    textEl.innerHTML = `${dayClause} <span class="app-memory-sep">·</span> ${stampClause}`;
+  } else {
+    textEl.innerHTML = stampClause;
+  }
+
+  footerEl.hidden = false;
 }
 
 function renderHeaderAndTabs() {
