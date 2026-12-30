@@ -208,7 +208,7 @@
     </main>
 
     <footer class="app-memory-footer" id="app-memory-footer" hidden>
-      <p class="app-memory-text" id="app-memory-text"></p>
+      <div class="app-memory-content" id="app-memory-text"></div>
     </footer>
   </div>
 
@@ -318,7 +318,7 @@
           <input type="text" id="input-calendar-title" maxlength="24" required placeholder="我们的小日历">
         </div>
 
-        <div class="field-row-2">
+        <div class="field-row-2 field-row-2--compact">
           <div class="field-group">
             <label for="input-name-a">
               <span class="ink-dot ink-dot--a"></span> 红墨昵称
@@ -333,12 +333,26 @@
           </div>
         </div>
 
+        <div class="field-row-2 field-row-2--compact">
+          <div class="field-group">
+            <label for="input-week-start">每周起始日</label>
+            <select id="input-week-start">
+              <option value="1">周一起始</option>
+              <option value="0">周日起始</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="input-together-date">在一起纪念日</label>
+            <input type="date" id="input-together-date">
+          </div>
+        </div>
+
         <div class="field-group">
-          <label for="input-week-start">每周起始日</label>
-          <select id="input-week-start">
-            <option value="1">周一起始</option>
-            <option value="0">周日起始</option>
-          </select>
+          <div class="field-label-row">
+            <span class="field-label-text">底部印章统计</span>
+            <span class="field-label-hint">点选底部展示的图案（优先画圈与爱心）</span>
+          </div>
+          <div class="settings-stamp-grid" id="settings-footer-stamps" role="group" aria-label="选择底部统计展示的印章图案"></div>
         </div>
 
         <div class="data-backup-box">

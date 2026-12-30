@@ -915,8 +915,57 @@ svg {
   flex-shrink: 0;
 }
 
-.app-memory-text {
-  text-wrap: balance;
+.app-memory-content {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 8px;
+}
+
+.app-memory-clause {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.app-memory-stamps-wrap {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.app-memory-stamp-list {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.app-memory-stamp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px 2px 6px;
+  border-radius: 999px;
+  background: rgba(252, 250, 246, 0.8);
+  border: 1px solid rgba(206, 198, 184, 0.9);
+  box-shadow: 0 1px 2px rgba(38, 32, 23, 0.04);
+}
+
+.app-memory-stamp-icon {
+  inline-size: 15px;
+  block-size: 15px;
+}
+
+.app-memory-stamp-count {
+  font-family: var(--serif);
+  font-size: 12.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--ink-soft);
 }
 
 .app-memory-num {
@@ -926,7 +975,7 @@ svg {
 }
 
 .app-memory-sep {
-  margin-inline: 3px;
+  margin-inline: 1px;
   color: var(--muted);
   opacity: 0.78;
 }
@@ -2013,6 +2062,77 @@ dialog.is-closing::backdrop {
   gap: 10px;
 }
 
+.field-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.field-label-text {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.field-label-hint {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.settings-stamp-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.settings-stamp-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-block-size: 38px;
+  padding: 5px 8px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper-warm);
+  color: var(--muted);
+  opacity: 0.58;
+  transition: transform 0.18s var(--ios-spring), background-color 0.18s, border-color 0.18s, opacity 0.18s;
+}
+
+.settings-stamp-btn:hover {
+  background: var(--paper-hover);
+  opacity: 0.85;
+}
+
+.settings-stamp-btn:active {
+  transform: scale(0.94);
+}
+
+.settings-stamp-btn.is-selected {
+  background: var(--paper);
+  border-color: var(--person-a);
+  color: var(--ink);
+  opacity: 1;
+  box-shadow: 0 2px 6px rgba(192, 67, 48, 0.1);
+}
+
+.settings-stamp-icon {
+  inline-size: 18px;
+  block-size: 18px;
+}
+
+.settings-stamp-count {
+  font-family: var(--serif);
+  font-size: 12.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+}
+
 .conditional-fields {
   display: flex;
   flex-direction: column;
@@ -2216,6 +2336,14 @@ dialog.is-closing::backdrop {
     grid-template-columns: 1fr;
   }
 
+  .field-row-2.field-row-2--compact {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dialog-inner {
+    padding: 16px 16px;
+  }
+
   .corner-capsule-toast {
     inset-inline-end: 14px;
     inset-block-end: calc(16px + env(safe-area-inset-bottom, 0px));
@@ -2233,10 +2361,22 @@ dialog.is-closing::backdrop {
   }
 }
 
-@media (max-width: 390px) {
+@media (max-width: 560px) {
   .app-memory-footer::before,
-  .app-memory-footer::after {
+  .app-memory-footer::after,
+  .app-memory-sep {
     display: none;
+  }
+
+  .app-memory-content {
+    flex-direction: column;
+    gap: 5px;
+  }
+}
+
+@media (max-width: 359px) {
+  .field-row-2.field-row-2--compact {
+    grid-template-columns: 1fr;
   }
 }
 

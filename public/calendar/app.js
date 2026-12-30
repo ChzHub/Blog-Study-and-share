@@ -37,6 +37,16 @@ const STAMPS = [
 
 const STAMP_MAP = Object.fromEntries(STAMPS.map((s) => [s.id, s]));
 const STAMP_NAME_SET = new Set(STAMPS.map((s) => s.name));
+const FOOTER_STAMP_PRIORITY = [
+  'circle',
+  'heart',
+  'holdhands',
+  'star',
+  'drop',
+  'highlighter',
+  'wave',
+  'square',
+];
 
 const BRUSH_INKS = [
   { id: 'vermilion', hex: '#c04330', aria: '朱砂红' },
@@ -162,10 +172,18 @@ function createEmptyCalendarData() {
       personA: '我',
       personB: 'TA',
       weekStart: 1,
+      togetherDate: '',
+      footerStamps: [...FOOTER_STAMP_PRIORITY],
       updatedAt: 0,
     },
     days: {},
   };
+}
+
+function normalizeFooterStamps(rawList) {
+  if (!Array.isArray(rawList)) return [...FOOTER_STAMP_PRIORITY];
+  const validSet = new Set(rawList.filter((id) => typeof id === 'string' && Boolean(STAMP_MAP[id])));
+  return FOOTER_STAMP_PRIORITY.filter((id) => validSet.has(id));
 }
 
 function normalizeData(raw) {
@@ -183,9 +201,11 @@ function normalizeData(raw) {
     personA: String(metaRaw.personA || '我').slice(0, 10),
     personB: String(metaRaw.personB || 'TA').slice(0, 10),
     weekStart: Number(metaRaw.weekStart) === 0 ? 0 : 1,
-     ...(typeof metaRaw.togetherDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(metaRaw.togetherDate)
-      ? { togetherDate: metaRaw.togetherDate }
-      : {}),
+    togetherDate:
+      typeof metaRaw.togetherDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(metaRaw.togetherDate)
+        ? metaRaw.togetherDate
+        : '',
+    footerStamps: normalizeFooterStamps(metaRaw.footerStamps),
     updatedAt: Number(metaRaw.updatedAt) || 0,
   };
 
@@ -1145,12 +1165,63 @@ function findTogetherDateKey() {
   return '';
 }
 
-function countTotalActiveStamps() {
-  let total = 0;
-  for (const key of Object.keys(state.data.days)) {
-    total += getActiveStamps(key).length;
+function getStampUsageStats() {
+  const buckets = new Map();
+  for (const id of FOOTER_STAMP_PRIORITY) {
+    buckets.set(id, {
+      id,
+      def: STAMP_MAP[id],
+      count: 0,
+      colorCounts: new Map(),
+      latestAt: 0,
+      latestColor: WRITER_DEFAULT_INK.a,
+    });
   }
-  return total;
+
+  for (const day of Object.values(state.data.days)) {
+    if (!day || !day.stamps) continue;
+    for (const id of FOOTER_STAMP_PRIORITY) {
+      const rec = day.stamps[id];
+      if (!rec || !rec.active) continue;
+      const b = buckets.get(id);
+      const hex = validHex(rec.color, rec.owner).toLowerCase();
+      b.count += 1;
+      b.colorCounts.set(hex, (b.colorCounts.get(hex) || 0) + 1);
+      const ts = Number(rec.updatedAt) || 0;
+      if (ts >= b.latestAt) {
+        b.latestAt = ts;
+        b.latestColor = hex;
+      }
+    }
+  }
+
+  return FOOTER_STAMP_PRIORITY.map((id) => {
+    const b = buckets.get(id);
+    let dominantColor = b.latestColor;
+    let bestFreq = 0;
+    for (const [hex, freq] of b.colorCounts.entries()) {
+      if (freq > bestFreq) {
+        bestFreq = freq;
+        dominantColor = hex;
+      }
+    }
+    return {
+      id,
+      def: b.def,
+      count: b.count,
+      color: b.count > 0 ? dominantColor : '',
+    };
+  });
+}
+
+function sortFooterStampItems(items) {
+  return [...items].sort((a, b) => {
+    const aTop = a.id === 'circle' ? 0 : a.id === 'heart' ? 1 : 2;
+    const bTop = b.id === 'circle' ? 0 : b.id === 'heart' ? 1 : 2;
+    if (aTop !== bTop) return aTop - bTop;
+    if (aTop === 2 && b.count !== a.count) return b.count - a.count;
+    return FOOTER_STAMP_PRIORITY.indexOf(a.id) - FOOTER_STAMP_PRIORITY.indexOf(b.id);
+  });
 }
 
 const countFormatter = new Intl.NumberFormat('zh-CN');
@@ -1161,28 +1232,85 @@ function renderMemoryFooter() {
   if (!footerEl || !textEl) return;
 
   const togetherKey = findTogetherDateKey();
-  const totalStamps = countTotalActiveStamps();
+  const allStats = getStampUsageStats();
+  const totalAnyStamps = allStats.reduce((sum, s) => sum + s.count, 0);
+  const enabledIds = normalizeFooterStamps(state.data.meta?.footerStamps);
+  const enabledSet = new Set(enabledIds);
 
-  if (!togetherKey && totalStamps === 0) {
+  const enabledStats = allStats.filter((s) => enabledSet.has(s.id));
+  let displayStamps = sortFooterStampItems(enabledStats.filter((s) => s.count > 0));
+
+  if (
+    displayStamps.length === 0 &&
+    enabledStats.length > 0 &&
+    enabledStats.length < FOOTER_STAMP_PRIORITY.length &&
+    totalAnyStamps > 0
+  ) {
+    displayStamps = sortFooterStampItems(enabledStats);
+  }
+
+  if (!togetherKey && displayStamps.length === 0) {
     footerEl.hidden = true;
-    textEl.textContent = '';
+    textEl.innerHTML = '';
     return;
   }
 
-  const stampClause = `共留下了 <strong class="app-memory-num">${countFormatter.format(totalStamps)}</strong> 个印章`;
-
+  let dayHtml = '';
   if (togetherKey) {
     const elapsed = diffDays(togetherKey, getTodayKey());
-    const dayClause =
+    dayHtml =
       elapsed >= 0
-        ? `距离我们在一起已经 <strong class="app-memory-num">${countFormatter.format(elapsed)}</strong> 天`
-        : `距离我们在一起还有 <strong class="app-memory-num">${countFormatter.format(Math.abs(elapsed))}</strong> 天`;
-    textEl.innerHTML = `${dayClause} <span class="app-memory-sep">·</span> ${stampClause}`;
-  } else {
-    textEl.innerHTML = stampClause;
+        ? `<span class="app-memory-clause">距离我们在一起已经 <strong class="app-memory-num">${countFormatter.format(elapsed)}</strong> 天</span>`
+        : `<span class="app-memory-clause">距离我们在一起还有 <strong class="app-memory-num">${countFormatter.format(Math.abs(elapsed))}</strong> 天</span>`;
   }
 
-  footerEl.hidden = false;
+  let stampHtml = '';
+  if (displayStamps.length > 0) {
+    const chipsHtml = displayStamps
+      .map((item) => {
+        const label = `${item.def.name} ${countFormatter.format(item.count)} 个`;
+        return `<span class="app-memory-stamp-chip" title="${escapeHtml(item.def.name)}：${countFormatter.format(item.count)} 个" aria-label="${escapeHtml(label)}">${renderMaskIcon(item.id, 'app-memory-stamp-icon', item.color || WRITER_DEFAULT_INK.a)}<strong class="app-memory-stamp-count">${countFormatter.format(item.count)}</strong></span>`;
+      })
+      .join('');
+    stampHtml = `<span class="app-memory-clause app-memory-stamps-wrap"><span>共留下了</span><span class="app-memory-stamp-list">${chipsHtml}</span></span>`;
+  } else if (enabledStats.length > 0 && totalAnyStamps === 0 && togetherKey) {
+    stampHtml = `<span class="app-memory-clause">还没有留下印章</span>`;
+  }
+
+  if (dayHtml && stampHtml) {
+    textEl.innerHTML = `${dayHtml}<span class="app-memory-sep" aria-hidden="true">·</span>${stampHtml}`;
+  } else {
+    textEl.innerHTML = dayHtml || stampHtml;
+  }
+
+  footerEl.hidden = !(dayHtml || stampHtml);
+}
+
+function renderSettingsFooterStampPicker(selectedIds) {
+  const container = document.getElementById('settings-footer-stamps');
+  if (!container) return;
+  const selectedSet = new Set(normalizeFooterStamps(selectedIds));
+  const statsById = Object.fromEntries(getStampUsageStats().map((s) => [s.id, s]));
+
+  container.innerHTML = FOOTER_STAMP_PRIORITY.map((id) => {
+    const stat = statsById[id];
+    const active = selectedSet.has(id);
+    const countText = countFormatter.format(stat.count);
+    const iconColor = stat.color || (active ? WRITER_DEFAULT_INK.a : '');
+    return `
+      <button
+        type="button"
+        class="settings-stamp-btn ${active ? 'is-selected' : ''}"
+        data-settings-stamp="${id}"
+        aria-pressed="${active}"
+        title="${escapeHtml(stat.def.name)}（已留下 ${countText} 个）"
+        aria-label="${escapeHtml(stat.def.name)}，已留下 ${countText} 个"
+      >
+        ${renderMaskIcon(id, 'settings-stamp-icon', iconColor)}
+        <span class="settings-stamp-count">${countText}</span>
+      </button>
+    `;
+  }).join('');
 }
 
 function renderHeaderAndTabs() {
@@ -1947,17 +2075,35 @@ function bindEvents() {
     document.getElementById('input-name-a').value = state.data.meta.personA;
     document.getElementById('input-name-b').value = state.data.meta.personB;
     document.getElementById('input-week-start').value = String(state.data.meta.weekStart);
+    document.getElementById('input-together-date').value =
+      state.data.meta.togetherDate || findTogetherDateKey() || '';
+    renderSettingsFooterStampPicker(state.data.meta.footerStamps);
     profileDialog.classList.remove('is-closing');
     profileDialog.showModal();
   });
 
+  document.getElementById('settings-footer-stamps').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-settings-stamp]');
+    if (!btn) return;
+    const next = !btn.classList.contains('is-selected');
+    btn.classList.toggle('is-selected', next);
+    btn.setAttribute('aria-pressed', String(next));
+  });
+
   document.getElementById('profile-form').addEventListener('submit', (e) => {
     e.preventDefault();
+    const rawTogether = document.getElementById('input-together-date').value.trim();
+    const pickedStamps = [...document.querySelectorAll('#settings-footer-stamps .settings-stamp-btn.is-selected')]
+      .map((el) => el.dataset.settingsStamp)
+      .filter(Boolean);
+
     state.data.meta = {
       title: document.getElementById('input-calendar-title').value.trim() || '我们的小日历',
       personA: document.getElementById('input-name-a').value.trim() || '我',
       personB: document.getElementById('input-name-b').value.trim() || 'TA',
       weekStart: Number(document.getElementById('input-week-start').value) === 0 ? 0 : 1,
+      togetherDate: /^\d{4}-\d{2}-\d{2}$/.test(rawTogether) ? rawTogether : '',
+      footerStamps: normalizeFooterStamps(pickedStamps),
       updatedAt: Date.now(),
     };
     saveAndScheduleSync();
