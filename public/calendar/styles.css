@@ -900,7 +900,29 @@ svg {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+  flex-wrap: wrap;
   padding-inline: 2px;
+}
+
+.stream-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.subtle-danger-btn {
+  color: var(--danger);
+  border-color: #e4bdb7;
+  background: rgba(251, 236, 233, 0.55);
+}
+
+.subtle-danger-btn:hover {
+  background: var(--person-a-bg);
+  border-color: var(--person-a);
+}
+
+.mr-auto {
+  margin-inline-end: auto;
 }
 
 .stream-meta-left {
@@ -1125,8 +1147,52 @@ svg {
 
 .timeline-note-row {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 10px;
+  padding: 5px 6px 5px 2px;
+  border-radius: 9px;
+  transition: background-color 0.18s var(--ios-spring);
+}
+
+.timeline-note-row:hover {
+  background: rgba(255, 255, 255, 0.52);
+}
+
+.timeline-note-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.note-delete-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-inline-size: 32px;
+  min-block-size: 32px;
+  padding: 5px 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  transition:
+    color 0.16s,
+    background-color 0.16s,
+    border-color 0.16s,
+    transform 0.18s var(--ios-spring);
+}
+
+.note-delete-pill-btn:hover {
+  background: #fbe6e3;
+  border-color: #eabbb4;
+  color: var(--danger);
+}
+
+.note-delete-pill-btn:active {
+  transform: scale(0.9);
 }
 
 .timeline-note-content {
@@ -1201,6 +1267,31 @@ svg {
 .corner-capsule-toast[data-visible="true"] {
   opacity: 1;
   transform: translateY(0) scale(1);
+}
+
+.corner-capsule-toast[data-visible="true"][data-has-action="true"] {
+  pointer-events: auto;
+}
+
+.corner-toast-undo-btn {
+  margin-inline-start: 4px;
+  padding: 3px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 0.16s, transform 0.16s var(--ios-spring);
+}
+
+.corner-toast-undo-btn:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.corner-toast-undo-btn:active {
+  transform: scale(0.93);
 }
 
 .corner-capsule-toast.is-error {

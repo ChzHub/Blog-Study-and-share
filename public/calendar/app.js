@@ -65,6 +65,8 @@ const CELL_TINTS = [
 
 const VALID_TINT_IDS = new Set(CELL_TINTS.map((t) => t.id));
 
+const TRASH_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>`;
+
 function renderMaskIcon(stampId, extraClass = '', inlineColor = '') {
   const def = STAMP_MAP[stampId];
   if (!def) return '';
@@ -710,13 +712,109 @@ function toggleNoteDone(dateKey, noteId) {
 function deleteNote(dateKey, noteId) {
   const day = state.data.days[dateKey];
   if (!day) return;
-  const target = day.notes.find((n) => n.id === noteId);
+  const target = day.notes.find((n) => n.id === noteId && !n.deleted);
   if (!target) return;
   target.deleted = true;
   target.updatedAt = Date.now();
   if (state.editingNoteId === noteId) resetNoteForm();
   saveAndScheduleSync();
   renderAll();
+
+  showCornerToast('已删除这条日程', {
+    onUndo: () => {
+      target.deleted = false;
+      target.updatedAt = Date.now();
+      saveAndScheduleSync();
+      renderAll();
+      showCornerToast('已恢复日程');
+    },
+  });
+}
+
+function clearEntireDay(dateKey) {
+  const day = state.data.days[dateKey];
+  if (!day) return;
+  const prevTint = day.cellColor || '';
+  const prevStamps = [];
+  const prevNotes = [];
+  const now = Date.now();
+
+  if (prevTint) {
+    day.cellColor = '';
+    day.cellColorUpdatedAt = now;
+  }
+
+  for (const [sid, rec] of Object.entries(day.stamps || {})) {
+    if (rec && rec.active) {
+      prevStamps.push({ sid, owner: rec.owner, color: rec.color });
+      day.stamps[sid] = { ...rec, active: false, updatedAt: now };
+    }
+  }
+
+  for (const n of day.notes || []) {
+    if (!n.deleted) {
+      prevNotes.push(n);
+      n.deleted = true;
+      n.updatedAt = now;
+    }
+  }
+
+  if (!prevTint && prevStamps.length === 0 && prevNotes.length === 0) return;
+  resetNoteForm();
+  saveAndScheduleSync();
+  renderAll();
+
+  showCornerToast('已清空这天的记录', {
+    onUndo: () => {
+      const restoreNow = Date.now();
+      if (prevTint) {
+        day.cellColor = prevTint;
+        day.cellColorUpdatedAt = restoreNow;
+      }
+      for (const st of prevStamps) {
+        day.stamps[st.sid] = { owner: st.owner, color: st.color, active: true, updatedAt: restoreNow };
+      }
+      for (const n of prevNotes) {
+        n.deleted = false;
+        n.updatedAt = restoreNow;
+      }
+      saveAndScheduleSync();
+      renderAll();
+      showCornerToast('已恢复这天的记录');
+    },
+  });
+}
+
+function clearCompletedNotes() {
+  const deletedTargets = [];
+  const now = Date.now();
+
+  for (const day of Object.values(state.data.days)) {
+    for (const n of day.notes || []) {
+      if (!n.deleted && n.done) {
+        n.deleted = true;
+        n.updatedAt = now;
+        deletedTargets.push(n);
+      }
+    }
+  }
+
+  if (deletedTargets.length === 0) return;
+  saveAndScheduleSync();
+  renderAll();
+
+  showCornerToast(`已清理 ${deletedTargets.length} 条完成日程`, {
+    onUndo: () => {
+      const restoreNow = Date.now();
+      for (const n of deletedTargets) {
+        n.deleted = false;
+        n.updatedAt = restoreNow;
+      }
+      saveAndScheduleSync();
+      renderAll();
+      showCornerToast('已恢复清理的日程');
+    },
+  });
 }
 
 function startEditingNote(dateKey, noteId) {
@@ -968,20 +1066,31 @@ function escapeHtml(str) {
     .replaceAll("'", '&#39;');
 }
 
-function showCornerToast(msg, isError = false) {
+let activeUndoHandler = null;
+
+function showCornerToast(msg, options = false) {
+  const isError = typeof options === 'boolean' ? options : Boolean(options?.isError);
+  const onUndo = typeof options === 'object' && typeof options?.onUndo === 'function' ? options.onUndo : null;
+
   const toast = document.getElementById('corner-toast');
   const textEl = document.getElementById('corner-toast-text');
   const iconEl = document.getElementById('corner-toast-icon');
+  const undoBtn = document.getElementById('corner-toast-undo-btn');
 
+  activeUndoHandler = onUndo;
   textEl.textContent = msg;
   iconEl.textContent = isError ? '!' : '✓';
   toast.classList.toggle('is-error', isError);
+  toast.dataset.hasAction = String(Boolean(onUndo));
+  undoBtn.hidden = !onUndo;
   toast.dataset.visible = 'true';
 
   clearTimeout(showCornerToast._timer);
   showCornerToast._timer = setTimeout(() => {
     toast.dataset.visible = 'false';
-  }, 2800);
+    toast.dataset.hasAction = 'false';
+    activeUndoHandler = null;
+  }, onUndo ? 4200 : 2800);
 }
 
 function closeDialogSmoothly(dialog) {
@@ -1232,6 +1341,11 @@ function renderSecondaryEditor() {
   }).join('');
 
   document.getElementById('editor-clear-stamps').hidden = stamps.length === 0;
+  document.getElementById('clear-entire-day-btn').hidden = !(
+    currentTint ||
+    stamps.length > 0 ||
+    notes.length > 0
+  );
 
   document.getElementById('editor-stamp-bar').innerHTML = STAMPS.map((s) => {
     const active = stampMap[s.id];
@@ -1300,8 +1414,9 @@ function renderSecondaryEditor() {
               class="note-icon-btn is-delete"
               data-note-delete="${escapeHtml(n.id)}"
               data-note-date="${key}"
+              title="删除这条日程"
               aria-label="删除这条日程"
-            >✕</button>
+            >${TRASH_SVG}</button>
           </div>
         </li>
       `;
@@ -1367,6 +1482,12 @@ function renderScheduleStream() {
     btn.classList.toggle('is-active', btn.dataset.layoutMode === state.scheduleLayout);
   }
 
+  let totalCompletedCount = 0;
+  for (const dKey of Object.keys(state.data.days)) {
+    totalCompletedCount += getVisibleNotes(dKey).filter((n) => n.done).length;
+  }
+  document.getElementById('clear-completed-notes-btn').hidden = totalCompletedCount === 0;
+
   document.getElementById('stream-count-label').textContent =
     totalNoteCount > 0 ? `记下的日程 · ${totalNoteCount}` : '记下的日程';
 
@@ -1427,6 +1548,16 @@ function renderTimelineCards(entries, emptyMsg) {
                       <span class="owner-badge owner-badge--${n.owner}">${escapeHtml(getOwnerLabel(n.owner))}</span>
                     </div>
                     ${descHtml}
+                  </div>
+                  <div class="timeline-note-actions">
+                    <button
+                      type="button"
+                      class="note-delete-pill-btn"
+                      data-note-delete="${escapeHtml(n.id)}"
+                      data-note-date="${entry.dateKey}"
+                      title="删除这条日程"
+                      aria-label="删除这条日程"
+                    >${TRASH_SVG}</button>
                   </div>
                 </li>
               `;
@@ -1698,6 +1829,22 @@ function bindEvents() {
 
   document.getElementById('editor-clear-stamps').addEventListener('click', () => {
     clearDayStamps(state.selectedDate);
+  });
+
+  document.getElementById('clear-entire-day-btn').addEventListener('click', () => {
+    clearEntireDay(state.selectedDate);
+  });
+
+  document.getElementById('clear-completed-notes-btn').addEventListener('click', () => {
+    clearCompletedNotes();
+  });
+
+  document.getElementById('corner-toast-undo-btn').addEventListener('click', () => {
+    if (typeof activeUndoHandler === 'function') {
+      const fn = activeUndoHandler;
+      activeUndoHandler = null;
+      fn();
+    }
   });
 
   document.getElementById('schedule-edit-form').addEventListener('submit', (e) => {
